@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ppkr Pro Terminal</title><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e14;--p:#141a24;--b:#232c3b;--t:#e6eaf2;--m:#8a94a6;--g:#2ebd85;--r:#f6465d;--bl:#3b82f6;--y:#e0b13c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif;padding:0 0 40px}
+header{display:flex;align-items:center;gap:10px;padding:14px 12px 8px;flex-wrap:wrap}
+#dot{width:12px;height:12px;border-radius:50%;background:var(--r)}#dot.on{background:var(--g)}
+#sy{font-size:20px;font-weight:700}#pr{margin-left:auto;font-size:20px;font-weight:700}
+.seg{display:flex;border:1px solid var(--b);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--m);padding:9px 11px;font-size:15px}.seg .a{background:var(--bl);color:#fff}
+.row{display:flex;gap:8px;padding:4px 12px}
+input,select{background:var(--p);border:1px solid var(--b);color:var(--t);border-radius:8px;padding:11px;font-size:15px;min-width:0}
+#q{flex:1}button{font-size:15px}
+.pb{background:var(--bl);color:#fff;border:0;border-radius:8px;padding:11px 16px;font-weight:600}
+.sc{flex:1;background:#2c4a8a;color:#cfe0ff;border:0;border-radius:8px;padding:12px 4px;font-weight:600}.sc:disabled{opacity:.5}
+.row label{display:flex;align-items:center;gap:6px;color:var(--m)}#rk{width:70px}
+canvas{display:block;width:100%;height:52vh;min-height:320px;border-top:1px solid var(--b);border-bottom:1px solid var(--b);margin-top:8px}
+.cbn{flex:1;background:#1c2536;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:9px 4px}.tr span:last-child{text-align:right;margin-left:10px}
+#sb{padding:10px 12px;font-weight:600}#msg{padding:0 12px 6px;color:var(--m);font-size:13px}
+h3{margin:14px 12px 8px;color:var(--m);font-weight:500;font-size:16px}
+.card{margin:0 12px 10px;padding:12px;background:var(--p);border:1px solid var(--b);border-left:4px solid var(--g);border-radius:10px}
+.card.S{border-left-color:var(--r)}.card .h{font-weight:700;font-size:17px}.card.L .h{color:var(--g)}.card.S .h{color:var(--r)}
+.tag{display:inline-block;border:1px solid var(--b);border-radius:14px;padding:2px 10px;margin-left:6px;font-size:13px;color:var(--t);font-weight:400}
+.card p{margin:6px 0 0;line-height:1.45}.m{color:var(--m);font-size:13px}.w{color:var(--y)}
+.tr{display:flex;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--b)}
+.cps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cp{background:#1c2536;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:9px 10px;font-size:14px;font-weight:600}.cp.e{border-color:#8b93a7}.cp.s{color:var(--r);border-color:var(--r)}.cp.t{color:var(--g);border-color:var(--g)}.cp.z{color:var(--y);border-color:var(--y)}.cp.ok{background:var(--g);color:#000}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.sg div{background:var(--p);border:1px solid var(--b);border-radius:10px;padding:10px}.sg b{display:block;font-size:20px;margin-top:2px}
+#st{padding:0 12px 8px;color:var(--t)}#clr{margin:12px;background:none;border:1px solid var(--b);color:var(--m);border-radius:8px;padding:9px}
+.g{color:var(--g)}.r{color:var(--r)}
+.ch{display:inline-block;border:1px solid var(--b);border-radius:12px;padding:1px 8px;margin:0 4px 4px 0;font-size:13px}.ch.g{border-color:var(--g)}.ch.r{border-color:var(--r)}
+#pl{margin:0 12px 10px;padding:12px;background:var(--p);border:1px solid var(--b);border-radius:10px;line-height:1.55}#pl:empty{display:none}.pp{margin-top:8px;padding-top:8px;border-top:1px solid var(--b)}
+:root{--bg:#07111f;--p:#0e1c30;--b:#1e3352;--g:#19c98b}
+body{font-family:'Space Grotesk',system-ui,sans-serif;max-width:1100px;margin:auto}
+#al{flex:1;padding:14px;border-radius:10px;border:2px solid var(--y);background:none;color:var(--y);font-weight:700}#al.on{background:var(--y);color:#07111f}
+#pop{position:fixed;left:8px;right:8px;top:8px;z-index:9;background:var(--y);color:#07111f;padding:14px;border-radius:12px;font-weight:700;display:none}
+details{margin:0 12px 8px;background:var(--p);border:1px solid var(--b);border-radius:10px;padding:11px;line-height:1.55}summary{font-weight:600}
+.ov.a{border-color:var(--g);color:var(--g)}</style></head><body>
+<div id="pop"></div><header><b style="font-size:22px;width:100%">ppkr Pro Terminal</b><i id="dot"></i><b id="sy">BTCUSDT</b><div class="seg" id="tfs"></div><span id="pr">–</span></header><div class="row"><button id="al">🔕 Best entry alert ON karein</button></div><div style="padding:0 12px 10px"><div style="display:flex;gap:8px"><input id="cq" placeholder="Coin likhein: btc, sol, init" autocapitalize="none" style="flex:1"><button class="pb" id="cgo">Check karein</button></div><div id="hot" class="m" style="margin-top:8px">Best coins scan ho rahe hain...</div><div id="cres"></div></div><div id="deep" style="padding:0 12px 10px" class="m">Deep scan shuru hone wala hai...</div><div id="ap" style="padding:0 12px 6px"></div><div id="als" class="m" style="padding:0 12px 4px"></div>
+<div class="row"><input id="q" list="dl" placeholder="Futures coin: btc, sol, pepe" autocapitalize="none"><datalist id="dl"></datalist><button class="pb" id="an">Analyse</button></div>
+<div class="row"><button class="sc" data-tf="1m">AUTO 1m</button><button class="sc" data-tf="5m">AUTO 5m</button><button class="sc" data-tf="15m">AUTO 15m</button></div>
+<div class="row"><button class="cbn" id="mab" style="padding:12px;font-size:15px">📊 Market Analyze (kaun si strategy, kis time frame)</button></div><div id="ma" style="padding:0 12px 6px"></div>
+<div class="row"><label>Risk $<input id="rk" type="number" value="1" min="0.1" step="0.5"></label>
+<select id="min"><option value="65">Normal</option><option value="75" selected>Strict</option><option value="85">Sniper</option></select></div>
+<canvas id="cv"></canvas><div class="row"><button class="cbn" id="b1">Pura din</button><button class="cbn" id="b2">Zoom +</button><button class="cbn" id="b3">Zoom −</button><button class="cbn" id="b4">Live ⏩</button></div><div class="row"><button class="cbn ov a" data-o="vw">VWAP+EMA50</button><button class="cbn ov a" data-o="bb">Bands</button><button class="cbn ov a" data-o="tl">Trendline</button><button class="cbn ov a" data-o="fb">Fib</button><button class="cbn ov a" data-o="vo">Volume</button></div><div id="ind" class="m" style="padding:4px 12px"></div><div id="sb"></div><div id="ag" style="padding:0 12px 6px;font-size:13px;color:var(--m)"></div><div id="pl"></div><div id="msg"></div>
+<h3>Poori market, live</h3><div class="row"><select id="ms" style="flex:1"><option value="g">Top gainers</option><option value="l">Top losers</option><option value="v">Sab se zyada volume</option></select></div><div id="mk"><div class="m" style="padding:8px 12px">Live data ka intezar...</div></div><h3>Best 2 trades</h3><div id="best"></div>
+<h3>Live tracker</h3><div id="trk"></div><button id="clr">Tracker saaf karein</button><h3>Total hisaab</h3><div id="st"></div><h3>Auto mode</h3><div id="au" style="padding:0 12px 20px"></div><h3>Strategy chunav (live)</h3><div class="row" style="padding:0 12px 14px"><label class="m" style="flex:1">1m<br><select id="sm1m" style="width:100%;background:#1c2536;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:9px"><option value="sw">Sweep+FVG</option><option value="br">Break+Retest</option><option value="pb">EMA Pullback</option><option value="tr">Trend Ride</option></select></label><label class="m" style="flex:1">5m<br><select id="sm5m" style="width:100%;background:#1c2536;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:9px"><option value="sw">Sweep+FVG</option><option value="br">Break+Retest</option><option value="pb">EMA Pullback</option><option value="tr">Trend Ride</option></select></label><label class="m" style="flex:1">15m<br><select id="sm15m" style="width:100%;background:#1c2536;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:9px"><option value="sw">Sweep+FVG</option><option value="br">Break+Retest</option><option value="pb">EMA Pullback</option><option value="tr">Trend Ride</option></select></label></div><h3>Backtest (asli Binance data)</h3><div class="row" style="padding:0 12px"><button class="cbn" data-b="1m">1m</button><button class="cbn" data-b="5m">5m</button><button class="cbn" data-b="15m">15m</button></div><div id="bt" style="padding:10px 12px 30px"></div><h3>Trading seekhein</h3><details><summary>1. Candle aur trend</summary>Candle open, high, low aur close dikhati hai. Uper uthte highs aur lows uptrend hain, girte hue downtrend. Sideways market mein trade kam karein.</details><details><summary>2. Support, resistance, trendline</summary>Jahan price baar baar ruke woh level hai. Level tootne ke baad wapas aa kar tike to usay retest kehte hain.</details><details><summary>3. EMA, VWAP, RSI, Bands, Fib</summary>EMA 9/21/50 trend ki simt batati hain. VWAP din ki volume wali average price hai. RSI 70 se uper garam, 30 se neeche thanda, lekin yeh akela signal nahi. Bands phailen to volatility barh rahi hai. Fib 0.5 se 0.618 aam pullback area hai.</details><details><summary>4. Sweep + FVG</summary>Price purana low tor kar stops uthaye, phir tez candle se wapas aaye aur gap chhore. Gap tak pullback par entry, SL sweep ke neeche. Short iska ulta.</details><details><summary>5. Break + Retest</summary>Resistance mazboot candle se toote, price wapas level ko chhuye aur tike, tab entry.</details><details><summary>6. EMA Pullback aur Trend Ride</summary>Mazboot trend mein EMA 21 tak wapsi par, momentum lautne ke baad entry. Trend Ride tab jab target tak rasta saaf ho.</details><details><summary>7. Risk, sab se zaroori</summary>Har trade par account ka 1% ya kam risk. SL kabhi door na karein. Haar ke baad size na barhayein. Leverage nuqsan bhi utna hi tez karta hai.</details><details><summary>Advanced: market structure</summary>Uptrend mein higher high aur higher low bante hain. Aakhri higher low toot jaye to structure badalne ka ishara hai. Pehle bare time frame ki simt dekhein, phir chhote par entry.</details><details><summary>Advanced: liquidity aur fake breakout</summary>Purane high ya low ke paar bahut se stop hote hain. Price wahan wick maar kar wapas band ho to breakout fake ho sakta hai. Candle close aur volume ka intezar karein.</details><details><summary>Advanced: funding aur R multiple</summary>Funding bahut zyada positive ho to longs ka hujoom hai. R matlab ek trade ka risk: 2R yaani risk se dugna munafa.</details><details><summary>Advanced: backtest samajhna</summary>Sirf win rate na dekhein. Profit factor 1 se uper, max drawdown bardasht ke andar aur kam az kam 100 trades dekhein. Pichla nateeja aage ki guarantee nahi.</details>
+<script>
+const F='https://fapi.binance.com/fapi/v1/',W='wss://fstream.binance.com/market/stream?streams=',RR=3,$=id=>document.getElementById(id);
+const TFM={'1m':1,'5m':5,'15m':15,'1h':60,'4h':240},HTF={'1m':'1h','5m':'1h','15m':'1h','1h':'4h','4h':'4h'};
+const EXP={'1m':20,'5m':12,'15m':8,'1h':6,'4h':4},HOLD={'1m':120,'5m':96,'15m':96,'1h':72,'4h':42};
+const MR={'1m':.0012,'5m':.0018,'15m':.0025,'1h':.004,'4h':.006};
+const S={sym:'BTCUSDT',tf:'15m',c:[],px:0,sig:null,ws:null,syms:[],vol:{},pm:{},best:[],busy:0,nv:70,pan:0,trk:JSON.parse(localStorage.sd_trk2||'[]')};
+const TPR=[1.5,2,3],TL=['TP1','TP2','TP3'],LIM=tf=>Math.min(1500,Math.max(400,Math.ceil(1440/TFM[tf])+60));
+const tps=t=>{const d=t.side==='LONG'?1:-1,rk=Math.abs(t.ent-t.sl);return TPR.map(r=>t.ent+d*r*rk)};
+function stx(t){const mx=t.mx||0,L=mx>=3?3:mx>=2?2:mx>=1.5?1:0,d=t.side==='LONG'?1:-1,rk=Math.abs(t.ent-t.sl),pk=mx>0?` (peak ${fmt(t.ent+d*mx*rk)} · +${mx.toFixed(1)}R)`:'';
+ if(t.st==='TP')return t.tpl===3?'✅ TP3 HIT (50% TP1, 50% TP3)':'✅ TP1 par 50% book, baqi entry/time par band';
+ if(t.st==='SL')return t.mx==null?'❌ SL HIT':L?`❌ SL HIT — pehle ${TL[L-1]} tak gaya${pk}, phir reverse`:mx>.1?`❌ SL HIT — sirf +${mx.toFixed(1)}R tak gaya, TP1 se pehle reverse`:'❌ SL HIT — seedha ulta';
+ if(t.st==='OPEN')return '🟢 trade chal raha hai'+(L?` · ${TL.slice(0,L).join(' ')} ✅ hit`:'');
+ if(t.st==='TIMEOUT')return ST.TIMEOUT+(L?` · ${TL[L-1]} tak gaya`:'');
+ return ST[t.st]||''}
+const FEE=.001,MINSL=.005,risk=()=>+$('rk').value||1,cost=t=>FEE*Math.abs(t.ent)/Math.abs(t.ent-t.sl),pnl=t=>(t.risk||risk())*((t.r||0)-cost(t)),$p=v=>(v>=0?'+$':'-$')+Math.abs(v).toFixed(2);
+const cps=(t,q)=>`<div class="cps">${[['Entry',t.ent,'e'],['SL',t.sl,'s'],['TP1',tps(t)[0],'t'],['TP2',tps(t)[1],'t'],['TP3',t.tp,'t']].map(([l,v,c])=>`<button class="cp ${c}" data-v="${fmt(v)}">${l} ${fmt(v)}</button>`).join('')}${q?`<button class="cp z" data-v="${fmt(q)}">Size ${fmt(q)}</button>`:''}</div>`;
+const fmt=p=>{const s=(+p).toPrecision(5);return s.includes('e')?(+p).toFixed(8):String(+s)};
+const get=async u=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(F+u,{signal:ac.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(tm)}};
+const kl=async(s,i,n)=>(await get(`klines?symbol=${s}&interval=${i}&limit=${n}`)).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
+const ema=(a,n)=>{const k=2/(n+1);let e=a[0];return a.map(x=>e=x*k+e*(1-k))};
+const atr=(c,n=14)=>{let s=0;for(let i=c.length-n;i<c.length;i++)s+=Math.max(c[i].h-c[i].l,Math.abs(c[i].h-c[i-1].c),Math.abs(c[i].l-c[i-1].c));return s/n};
+const inv=c=>c.map(x=>({t:x.t,o:-x.o,h:-x.l,l:-x.h,c:-x.c,v:x.v}));
+const save=()=>localStorage.sd_trk2=JSON.stringify(S.trk.slice(-150));
+const setMsg=t=>$('msg').textContent=t;
+
+/* ---- Strategy: Liquidity Sweep + displacement + FVG pullback (long logic; short = mirrored) ---- */
+function side(c,px,tf){
+ const n=c.length,A=atr(c),cl=c.map(x=>x.c),e9=ema(cl,9)[n-1],e21=ema(cl,21)[n-1];
+ const aB=c.slice(-30).reduce((a,x)=>a+Math.abs(x.c-x.o),0)/30,aV=c.slice(-30).reduce((a,x)=>a+x.v,0)/30;
+ const piv=(f,cmp)=>{const r=[];for(let i=3;i<n-3;i++){let ok=1;for(let j=i-3;j<=i+3;j++)if(j!=i&&cmp(f(c[j]),f(c[i])))ok=0;if(ok)r.push(i)}return r};
+ const PL=piv(x=>x.l,(a,b)=>a<b),PH=piv(x=>x.h,(a,b)=>a>b);
+ for(let s=n-3;s>=n-26;s--){
+  const p=[...PL].reverse().find(i=>i<s-2&&i>s-70);if(p==null)continue;
+  const lv=c[p].l;if(!(c[s].l<lv&&Math.max(c[s].c,c[s+1].c)>lv))continue;
+  let d=-1;for(let j=s;j<=Math.min(s+5,n-2);j++){const k=c[j];
+   if(k.c>k.o&&k.c-k.o>=1.1*aB&&c[j-1].h<c[j+1].l&&c[j+1].l-c[j-1].h>=.1*A){d=j;break}}
+  if(d<0)continue;
+  const lo=c[d-1].h,hi=c[d+1].l,st=Math.max(...c.slice(Math.max(0,s-6),s).map(x=>x.h));
+  if(Math.max(c[d].c,c[d+1].c)<=st)continue;
+  const sl=c[s].l-.2*A;let bad=0;
+  for(let i=d+2;i<n;i++){if(c[i].l<=sl||c[i].c<lo||(i<n-1&&c[i].l<=hi)){bad=1;break}}
+  if(bad||px<lo)continue;
+  let ent,mode='limit';
+  if(px<=hi){ent=px;mode='abhi'}else{ent=[(lo+hi)/2,hi].find(e=>px-e<=.8*A);if(ent==null)continue}
+  const rk=ent-sl;if(rk<=0||rk/Math.abs(ent)<MR[tf]||rk>3.5*A)continue;
+  const tp=ent+RR*rk;if(c.slice(d+2).some(x=>x.h>=tp))continue;
+  const hh=PH.map(i=>c[i].h).filter(h=>h>ent),room=hh.length?Math.min(...hh):null;
+  const g=c.slice(-100),mid=(Math.max(...g.map(x=>x.h))+Math.min(...g.map(x=>x.l)))/2;
+  const sc=35+Math.min(1,(lv-c[s].l)/A)*10+Math.min(2,(c[d].c-c[d].o)/aB)*6+8+(e9>e21?6:0)+(c[d].v>1.3*aV?6:0)
+   +(room==null||room>=ent+1.5*rk?8:-10)+(ent<mid?5:0)+(n-d<=6?5:0);
+  return{kind:'Sweep+FVG',ent,sl,tp,mode,score:Math.round(sc),lv,lo,hi,A,tsw:c[s].t,tfv:c[d].t,tpv:c[p].t};
+ }
+ return null;
+}
+function sideR(c,px,tf){
+ const n=c.length,A=atr(c),cl=c.map(x=>x.c),e9=ema(cl,9)[n-1],e21=ema(cl,21)[n-1];
+ const aB=c.slice(-30).reduce((a,x)=>a+Math.abs(x.c-x.o),0)/30,aV=c.slice(-30).reduce((a,x)=>a+x.v,0)/30;
+ const PH=[];for(let i=3;i<n-4;i++){let ok=1;for(let j=i-3;j<=i+3;j++)if(j!=i&&c[j].h>c[i].h)ok=0;if(ok)PH.push(i)}
+ for(const p of[...PH].reverse()){
+  if(p<n-60)break;const lv=c[p].h;let i0=-1;
+  for(let i=p+3;i<n-1;i++)if(c[i].c>lv){i0=i;break}
+  if(i0<0)continue;const k=c[i0];if(!(k.c>lv+.15*A&&k.c-k.o>=aB))continue;           // decisive break
+  const aft=c.slice(i0+1),mn=Math.min(...aft.map(x=>x.l),px);
+  if(aft.some(x=>x.c<lv-.3*A)||px<lv-.3*A)continue;                                   // retest failed
+  const top=lv+.25*A;let ent,mode='limit';
+  if(px<=top){ent=px;mode='abhi'}else{ent=lv+.1*A;if(px-ent>.8*A)continue}
+  const sl=Math.min(lv-.5*A,mn)-.15*A,rk=ent-sl;if(rk<=0||rk/Math.abs(ent)<MR[tf]||rk>3.5*A)continue;
+  const tp=ent+RR*rk;if(c.slice(i0).some(x=>x.h>=tp))continue;
+  const hh=PH.map(i=>c[i].h).filter(v=>v>ent+.5*A),room=hh.length?Math.min(...hh):null,r=c[n-1];
+  const tch=PH.filter(i=>i!==p&&Math.abs(c[i].h-lv)<.15*A).length;
+  const sc=38+Math.min(2,(k.c-lv)/A)*5+Math.min(2,(k.c-k.o)/aB)*4+(k.v>1.3*aV?6:0)+(tch?6:0)+(e9>e21?6:0)
+   +(room==null||room>=ent+1.5*rk?8:-10)+(n-i0<=20?5:0)+(Math.min(r.o,r.c)-r.l>Math.abs(r.c-r.o)?8:0);
+  return{kind:'Break+Retest',ent,sl,tp,mode,score:Math.round(sc),lv,lo:lv-.2*A,hi:top,A,tsw:k.t,tfv:k.t,tpv:c[p].t};
+ }
+ return null}
+/* ---- Strategy: Trend Pullback (EMA 9/21/50 stack + ADX>=20, pullback to EMA21, momentum resumes) ---- */
+const adxv=c=>{const p=14;let tr=0,pd=0,md=0,a=0;
+ for(let i=1;i<c.length;i++){const u=c[i].h-c[i-1].h,d=c[i-1].l-c[i].l,t=Math.max(c[i].h-c[i].l,Math.abs(c[i].h-c[i-1].c),Math.abs(c[i].l-c[i-1].c)),P=u>d&&u>0?u:0,M=d>u&&d>0?d:0;
+  if(i<=p){tr+=t;pd+=P;md+=M}else{tr=tr-tr/p+t;pd=pd-pd/p+P;md=md-md/p+M}
+  if(i>=p){const a1=100*pd/tr,a2=100*md/tr,dx=100*Math.abs(a1-a2)/((a1+a2)||1);if(i<2*p){a+=dx;if(i===2*p-1)a/=p}else a=(a*(p-1)+dx)/p}}
+ return a};
+function sidePB(c,px,tf){
+ const n=c.length;if(n<80)return null;const A=atr(c),cl=c.map(x=>x.c),E9=ema(cl,9),E21=ema(cl,21),E50=ema(cl,50),e9=E9[n-1],e21=E21[n-1],e50=E50[n-1];
+ const aB=c.slice(-30).reduce((a,x)=>a+Math.abs(x.c-x.o),0)/30,aV=c.slice(-30).reduce((a,x)=>a+x.v,0)/30,ax=adxv(c);
+ if(!(e9>e21&&e21>e50&&e21>E21[n-6]&&e50>=E50[n-11]&&ax>=20))return null;
+ const k=c[n-1],pv=c[n-2];if(!(k.c>k.o&&k.c>pv.h&&k.c>e9))return null;
+ let s=-1;for(let j=n-2;j>=n-8;j--)if(c[j].l<=E21[j]+.2*A&&c[j].c>=E21[j]-.3*A){s=j;break}
+ if(s<0)return null;
+ const sh=Math.max(...c.slice(Math.max(0,s-12),s).map(x=>x.h));if(sh-c[s].l<A)return null;
+ const pl=Math.min(...c.slice(s,n).map(x=>x.l));if(pl<e50-.3*A)return null;
+ let sl=pl-.2*A;if(px-sl<A)sl=px-A;const ent=px,rk=ent-sl;
+ if(rk<=0||rk/Math.abs(ent)<MR[tf]||rk>3.5*A)return null;
+ const tp=ent+RR*rk,PH=[];for(let i=3;i<n-3;i++){let ok=1;for(let j=i-3;j<=i+3;j++)if(j!=i&&c[j].h>c[i].h)ok=0;if(ok)PH.push(i)}
+ const hh=PH.map(i=>c[i].h).filter(h=>h>ent),room=hh.length?Math.min(...hh):null;
+ const sc=40+Math.min(1,(ax-20)/20)*10+8+(k.v>1.3*aV?6:0)+(k.c-k.o>=aB?5:0)+(c[s].l<=E21[s]?5:0)+(room==null||room>=ent+1.5*rk?8:-10);
+ return{kind:'EMA Pullback',ent,sl,tp,mode:'abhi',score:Math.round(sc),lv:e21,lo:Math.min(e9,e21),hi:Math.max(e9,e21),A,tsw:c[s].t,tfv:k.t,tpv:c[s].t}}
+/* ---- Strategy: Trend Ride (strong trend, clear road to target, S/R not close) ---- */
+function sideTR(c,px,tf){
+ const n=c.length;if(n<80)return null;const A=atr(c),cl=c.map(x=>x.c),E9=ema(cl,9),E21=ema(cl,21),E50=ema(cl,50),e9=E9[n-1],e21=E21[n-1],e50=E50[n-1],ax=adxv(c);
+ if(!(e9>e21&&e21>e50&&e21>E21[n-6]&&ax>=22))return null;
+ const k=c[n-1];if(!(k.c>k.o&&k.c>c[n-2].h)||px-e21>1.8*A||px<e21)return null;
+ let sl=Math.min(...c.slice(-6).map(x=>x.l))-.2*A;sl=Math.min(sl,px-Math.max(A,MINSL*Math.abs(px)));
+ const rk=px-sl;if(rk>Math.max(3*A,MINSL*Math.abs(px)*1.01))return null;
+ let res=null,sup=null;for(let i=3;i<n-3;i++){const w=c.slice(i-3,i+4);
+  if(c[i].h===Math.max(...w.map(x=>x.h))&&c[i].h>px&&(res==null||c[i].h<res))res=c[i].h;
+  if(c[i].l===Math.min(...w.map(x=>x.l))&&c[i].l<px&&(sup==null||c[i].l>sup))sup=c[i].l}
+ if(res!=null&&res-px<RR*rk)return null;
+ if(sup!=null&&px-sup<.8*A)return null;
+ return{kind:'Trend Ride',ent:px,sl,tp:px+RR*rk,mode:'abhi',score:Math.round(55+Math.min(1,(ax-22)/20)*25+(res==null?10:5)),lv:e21,lo:Math.min(e9,e21),hi:Math.max(e9,e21),A,tsw:k.t,tfv:k.t,tpv:k.t}}
+const SF={sw:side,br:sideR,pb:sidePB,tr:sideTR},SM=JSON.parse(localStorage.sd_sm||'{}');
+function confirm_(a,c,px){
+ if(!a)return null;const k=c[c.length-1],A=a.A;
+ if(a.kind!=='EMA Pullback'&&a.kind!=='Trend Ride'&&!(k.l<=a.hi+.1*A&&k.c>k.o&&k.c>a.lo))return null;
+ if(k.l<=a.sl||px<=a.lo||px>a.hi+.8*A&&a.kind!=='EMA Pullback')return null;
+ const sl=Math.min(a.sl,px-MINSL*Math.abs(px)),rk=px-sl;if(rk>Math.max(3.5*A,MINSL*Math.abs(px)*1.01))return null;
+ return{...a,ent:px,sl,tp:px+RR*rk,mode:'abhi'}}
+function detect(all,tf,fs){
+ const n=all.length-1;if(n<80)return null;const c=all.slice(0,n),px=all[n].c,ci=inv(c);let best=null;
+ for(const f of fs||[SF[SM[tf]||(tf==='5m'?'br':'sw')]]){
+  const a=confirm_(f(c,px,tf),c,px),b=confirm_(f(ci,-px,tf),ci,-px);
+  if(a&&(!best||a.score>best.score))best={...a,side:'LONG'};
+  if(b&&(!best||b.score>best.score))best={...b,ent:-b.ent,sl:-b.sl,tp:-b.tp,lv:-b.lv,lo:-b.hi,hi:-b.lo,side:'SHORT'}}
+ return best&&{...best,tf,t0:Date.now()}}
+const trendOf=async s=>{const cl=(await kl(s,'1h',100)).slice(0,-1).map(x=>x.c),n=cl.length-1,a=ema(cl,9)[n],b=ema(cl,21)[n];return cl[n]>b&&a>b?1:cl[n]<b&&a<b?-1:0};
+let btcC={t:0,v:0};
+async function htf(d){try{if(Date.now()-btcC.t>6e4)btcC={t:Date.now(),v:await trendOf('BTCUSDT')};
+ const x=d.side==='LONG'?1:-1,h=await trendOf(d.sym),op=h===-x,bo=btcC.v===-x;d.block=op||bo;
+ d.score=Math.max(1,Math.min(99,d.score+(h===x?15:0)));d.bias=op?'1h trend KHILAF':bo?'BTC KHILAF':h===x?'1h saath':'1h neutral'}catch(e){d.block=true;d.bias='trend check nahi hua'}}
+
+/* ---- Advanced analysis + live trade plan ---- */
+function trend(c){const n=c.length-1;if(n<60)return 0;const cl=c.map(x=>x.c),e9=ema(cl,9)[n],e21=ema(cl,21)[n],e50=ema(cl,50)[n],p=cl[n];
+ return p>e21&&e9>e21&&e21>e50?1:p<e21&&e9<e21&&e21<e50?-1:0}
+async function mtf(force){
+ const m=S.mt;if(!force&&m&&m.sym===S.sym&&Date.now()-m.ts<60000)return m;
+ const sym=S.sym,tfs=['1m','5m','15m','1h','4h'],cs=await Promise.all(tfs.map(t=>kl(sym,t,300).catch(()=>[])));
+ if(sym!==S.sym)return m;const o={sym,ts:Date.now(),c:{}},w={'1m':.5,'5m':.75,'15m':1,'1h':1.5,'4h':1.5},tr={sym};let b=0;
+ tfs.forEach((t,i)=>{o.c[t]=cs[i];tr[t]=trend(cs[i]);b+=tr[t]*w[t]});S.mt=o;S.tr=tr;S.bias=b;S.snapT=0;return o}
+function snap(c){
+ const n=c.length-1,A=atr(c.slice(0,n)),px=c[n].c,cl=c.map(x=>x.c),PH=[],PL=[];
+ for(let i=3;i<n-3;i++){let u=1,d=1;for(let j=i-3;j<=i+3;j++)if(j!=i){if(c[j].h>c[i].h)u=0;if(c[j].l<c[i].l)d=0}if(u)PH.push(i);if(d)PL.push(i)}
+ let st='Range (sideways)';const hs=PH.slice(-2),ls=PL.slice(-2);
+ if(hs.length>1&&ls.length>1){const a=c[hs[1]].h-c[hs[0]].h,b=c[ls[1]].l-c[ls[0]].l;if(a>0&&b>0)st='HH/HL (uptrend)';else if(a<0&&b<0)st='LH/LL (downtrend)'}
+ let g=0,l=0;for(let i=n-13;i<=n;i++){const d=cl[i]-cl[i-1];d>0?g+=d:l-=d}const rsi=l?100-100/(1+g/l):100;
+ const rg=c.slice(-100),hi=Math.max(...rg.map(x=>x.h)),lo=Math.min(...rg.map(x=>x.l));
+ const res=PH.map(i=>c[i].h).filter(v=>v>px).sort((a,b)=>a-b)[0],sup=PL.map(i=>c[i].l).filter(v=>v<px).sort((a,b)=>b-a)[0];
+ const va=c.slice(-31,-1).reduce((a,x)=>a+x.v,0)/30,vr=c.slice(-6,-1).reduce((a,x)=>a+x.v,0)/5/(va||1);
+ let bf=null,sf=null;
+ for(let i=Math.max(1,n-60);i<n-1;i++){
+  if(c[i-1].h<c[i+1].l&&!c.slice(i+2).some(x=>x.l<=c[i+1].l)){const z={lo:c[i-1].h,hi:c[i+1].l};if(z.hi<px&&(!bf||z.hi>bf.hi))bf=z}
+  if(c[i-1].l>c[i+1].h&&!c.slice(i+2).some(x=>x.h>=c[i+1].h)){const z={lo:c[i+1].h,hi:c[i-1].l};if(z.lo>px&&(!sf||z.lo<sf.lo))sf=z}}
+ return{A,px,st,rsi,pos:(px-lo)/(hi-lo||1),res,sup,vr,bf,sf,ap:A/px}}
+function mkPlan(){
+ const s=S.snap,b=S.bias||0,px=s.px,A=s.A;
+ const dir=b>=1.5?'LONG':b<=-1.5?'SHORT':s.st[0]==='H'?'LONG':s.st[0]==='L'?'SHORT':s.pos<.4?'LONG':s.pos>.6?'SHORT':null;
+ if(!dir)return null;const d=dir==='LONG'?1:-1,lvl=d>0?s.sup:s.res,zn=S.tf==='5m'?null:(d>0?s.bf:s.sf);
+ const ent=zn?(zn.lo+zn.hi)/2:lvl!=null?lvl+d*.1*A:px-d*.5*A,base=lvl!=null?lvl:ent-d*1.2*A;
+ let sl=d>0?Math.min(base-.25*A,ent-.8*A):Math.max(base+.25*A,ent+.8*A),rk=Math.abs(ent-sl);
+ if(rk>3.5*A){sl=ent-d*3.5*A;rk=3.5*A}
+ const tp=ent+d*RR*rk,op=d>0?s.res:s.sup,warn=op!=null&&d*(op-ent)<RR*rk*.7?`Raste mein ${d>0?'resistance':'support'} ${fmt(op)} hai (TP se pehle)`:'';
+ const al=d*b,r=d>0?s.rsi:100-s.rsi;let q=40+(al>=3?20:al>=1.5?12:al<=-1.5?-12:0);
+ q+=s.st[0]===(d>0?'H':'L')?8:s.st[0]===(d>0?'L':'H')?-8:0;q+=r<68&&r>35?6:r>72?-8:0;q+=s.vr>=1?6:-4;
+ q+=rk/Math.abs(ent)<MR[S.tf]?-10:0;q+=warn?-10:0;q+=d>0?(s.pos<.5?6:-4):(s.pos>.5?6:-4);q+=zn?6:0;
+ return{sym:S.sym,tf:S.tf,side:dir,ent,sl,tp,A,q:Math.max(1,Math.min(95,Math.round(q))),warn,kind:'PLAN',plan:1}}
+function renderPlan(){
+ const el=$('pl');if(!el||S.c.length<60)return;
+ const key=S.sym+S.tf+(S.c[S.c.length-2]||{}).t;
+ if(key!==S.pk||Date.now()-(S.snapT||0)>3000){S.snap=snap(S.c);S.pl=mkPlan();S.snapT=Date.now();S.pk=key}
+ const s=S.snap,p=S.pl,px=S.px,TF=['1m','5m','15m','1h','4h'],pc=v=>((v-px)/px*100).toFixed(2)+'%',b=S.bias||0,tr=S.tr&&S.tr.sym===S.sym?S.tr:null;
+ const ch=tr?TF.map(t=>`<span class="ch ${tr[t]>0?'g':tr[t]<0?'r':''}">${t}${tr[t]>0?'↑':tr[t]<0?'↓':'↔'}</span>`).join(''):'<span class="m">bade timeframe load ho rahe hain...</span>';
+ const zone=s.pos>.6?'Premium':s.pos<.4?'Discount':'Equilibrium';
+ let o=`<b>${b>=1.5?'📈 BULLISH':b<=-1.5?'📉 BEARISH':'↔ NEUTRAL / RANGE'}</b> ${S.sym}<br>${ch}<br><span class="m">Structure ${s.st} · RSI ${s.rsi.toFixed(0)} · ATR ${(s.ap*100).toFixed(2)}% · Volume ${s.vr.toFixed(1)}x · ${zone} (${Math.round(s.pos*100)}%)</span><br>`
+ +`<span class="m">Resistance ${s.res?fmt(s.res)+' ('+pc(s.res)+')':'—'} · Support ${s.sup?fmt(s.sup)+' ('+pc(s.sup)+')':'—'}${s.bf&&S.tf!=='5m'?' · Bull FVG '+fmt(s.bf.lo)+'–'+fmt(s.bf.hi):''}${s.sf&&S.tf!=='5m'?' · Bear FVG '+fmt(s.sf.lo)+'–'+fmt(s.sf.hi):''}</span>`;
+ const R=S.tfres&&S.tfres.sym===S.sym?S.tfres:null;
+ if(R)o+=`<br><span class="m">Setups: ${['1m','5m','15m','1h'].map(t=>R[t]?`${t} ${R[t].side} ${R[t].score}`:`${t} —`).join(' · ')}</span>`;
+ const sg=S.sig&&S.sig.sym===S.sym&&S.sig.st?S.sig:null,risk=+$('rk').value||1;
+ if(sg)o+=`<div class="pp"><b class="${sg.side==='LONG'?'g':'r'}">✅ Confirmed ${sg.kind||''} ${sg.side} ${sg.tf}</b><br>${cps(sg)} live status upar chart ke neeche.</div>`;
+ else if(p){const d=p.side==='LONG'?1:-1,dist=Math.abs(px-p.ent),q=risk/Math.abs(p.ent-p.sl),bad=d*(px-p.sl)<=0;
+  o+=`<div class="pp"><b class="${d>0?'g':'r'}">PLAN ${p.side} ${p.tf}</b> · Quality ${p.q}% (${p.q>=75?'achha':p.q>=60?'theek, confirmation chahiye':'kamzor, skip'})<br>`
+  +`${cps(p)}<br><span class="m">$${risk} risk → TP1 +$${risk*1.5} · TP2 +$${risk*2} · TP3 +$${risk*RR} · size ${fmt(q)} coin (~$${(q*p.ent).toFixed(1)})</span><br>`
+  +(bad?'❌ Plan invalid — price SL ke paar hai':dist<=.3*p.A?'🎯 Price entry zone mein hai — confirmation candle ka intezar':`⏳ Price entry se ${(dist/px*100).toFixed(2)}% door — wait`)
+  +`<br><span class="m">Trigger: price ${fmt(p.ent)} tak aaye, ${d>0?'neeche':'upar'} wick (${S.tf==='5m'?'retest':'sweep'}) bane aur ${p.tf} candle ${d>0?'upar':'neeche'} close ho — tab hi ${d>0?'buy':'sell'}. Seedha market order na lein. SL ${fmt(p.sl)} ke ${d>0?'neeche':'upar'} close = plan cancel.</span>${p.warn?`<br><span class="w">⚠ ${p.warn}</span>`:''}</div>`}
+ else o+=`<div class="pp">Price range ke beech mein hai — abhi trade nahi. Long support ${s.sup?fmt(s.sup):'—'} ke paas, short resistance ${s.res?fmt(s.res):'—'} ke paas dekhein.</div>`;
+ if(o!==S.plh){el.innerHTML=o;S.plh=o}}
+async function coin(){
+ const s=resolve($('q').value);if(!s)return setMsg('Coin nahi mila — sirf Binance futures USDT coins');
+ if(S.busy)return setMsg('Scan chal raha hai, thora ruk jayein.');
+ $('an').disabled=1;S.sym=s;$('sy').textContent=s;setMsg(`${s}: 1m · 5m · 15m · 1h · 4h analyse ho raha hai...`);
+ try{await mtf(true);const m=S.mt,min=+$('min').value,res={sym:s};let best=null;
+  for(const t of['1m','5m','15m','1h']){const d=detect(m.c[t],t);res[t]=null;if(d){d.sym=s;const al=(d.side==='LONG'?1:-1)*S.bias;
+   d.score=Math.max(1,Math.min(99,d.score+(al>=1.5?10:al<=-1.5?-15:0)));d.bias=al>=1.5?'bada TF saath':al<=-1.5?'bada TF KHILAF':'bada TF neutral';res[t]=d;if(!best||d.score>best.score)best=d}}
+  S.tfres=res;let pin=null;
+  if(best){S.tf=best.tf;const z={...best};await htf(z);best.bias=z.bias;if(best.score>=min&&!z.block)pin=add(best);else{best.weak=1;pin=best}}
+  await load(pin,1)}catch(e){setMsg('Analyse error: '+e.message)}
+ $('an').disabled=0}
+
+/* ---- Tracker: follows every signal live until TP / SL ---- */
+function add(d){const o=S.trk.find(t=>t.sym===d.sym&&t.tf===d.tf&&t.side===d.side&&Date.now()-t.t0<18e5);if(o)return o;
+ Object.assign(d,{risk:risk(),id:Date.now()+Math.random(),st:d.mode==='abhi'?'OPEN':'PENDING',age:0,hold:0,r:null});S.trk.push(d);save();return d}
+function step(T,k,live){
+ const d=T.side==='LONG'?1:-1,H=d>0?k.h:-k.l,L=d>0?k.l:-k.h,E=d*T.ent,SL=d*T.sl,TP=d*T.tp;
+ if(T.st==='PENDING'){
+  if(H>=TP&&L>E){T.st='MISSED';return 1}
+  if(L<=E)T.st='OPEN';else{if(!live&&++T.age>EXP[T.tf]*TFM[T.tf]){T.st='EXPIRED';return 1}return 0}}
+ if(T.st==='OPEN'){
+  if(T.mx==null)T.mx=0;const R=Math.abs(T.ent-T.sl);
+  const done=(st,l,r)=>{T.st=st;T.tpl=l;T.r=+r.toFixed(2);return 1};
+  if(L<=(T.p1?E:SL))return T.p1?done('TP',1,.75):done('SL',0,-1);
+  const mf=(H-E)/R;if(mf>T.mx)T.mx=mf;
+  if(H>=TP)return done('TP',3,.75+.5*RR);
+  if(H>=E+1.5*R)T.p1=1;
+  if(!live&&++T.hold>HOLD[T.tf]*TFM[T.tf]){const now=(d*k.c-E)/R;return T.p1?done('TP',1,.75+.5*Math.max(0,now)):done('TIMEOUT',0,now)}}
+ return 0}
+async function tick(){
+ const act=S.trk.filter(t=>t.st==='PENDING'||t.st==='OPEN');
+ if(act.length){
+  try{(await get('ticker/price')).forEach(p=>S.pm[p.symbol]=+p.price)}catch(e){}
+  await Promise.all(act.map(async t=>{try{
+   const from=t.lt||t.t0,ks=await kl(t.sym,'1m',Math.min(1000,Math.max(3,Math.ceil((Date.now()-from)/6e4)+2)));let done=0;
+   for(const k of ks){if(k.t<=from)continue;if(k.t+6e4>Date.now())break;t.lt=k.t;if(step(t,k,0)){done=1;break}}
+   const p=S.pm[t.sym];if(!done&&p&&(t.st==='PENDING'||t.st==='OPEN'))done=step(t,{h:p,l:p,c:p},1);
+   if(done){t.tc=Date.now();navigator.vibrate&&navigator.vibrate([200,100,200])}}catch(e){}}));
+  save()}
+ render();upd()}
+const liveR=t=>{const p=t===S.sig&&S.sym===t.sym?S.px:S.pm[t.sym];if(t.st!=='OPEN'||!p)return t.r;return(t.side==='LONG'?1:-1)*(p-t.ent)/Math.abs(t.ent-t.sl)};
+const ST={PENDING:'⏳ entry ka intezar',OPEN:'🟢 trade chal raha hai',TP:'✅ TP HIT',SL:'❌ SL HIT',EXPIRED:'⌛ entry fill nahi hui',MISSED:'⏭ bina entry TP tak gaya',TIMEOUT:'⏱ time khatam'};
+
+/* ---- Market scan (1m / 5m / 15m separately) ---- */
+async function scan(tf,auto){
+ if(S.busy)return;S.busy=1;document.querySelectorAll('.sc').forEach(b=>b.disabled=1);
+ try{
+  const list=S.syms.filter(s=>S.vol[s]>=2e6).sort((a,b)=>S.vol[b]-S.vol[a]),q=[...list],res=[];let n=0;
+  const wk=async()=>{while(q.length){const s=q.shift();try{const d=detect(await kl(s,tf,260),tf);if(d){d.sym=s;res.push(d)}}catch(e){}
+   setMsg(`${tf} scan: ${++n}/${list.length} coin · ${res.length} setup mile`)}};
+  await Promise.all(Array.from({length:8},wk));
+  res.sort((a,b)=>b.score-a.score);const cand=res.slice(0,30);await Promise.all(cand.map(htf));const top=cand.filter(d=>!d.block);
+  const key=d=>d.score+Math.abs(d.tp-d.ent)/d.ent*100;top.sort((a,b)=>key(b)-key(a));
+  const min=+$('min').value,pick=[];for(const d of top)if(!pick.some(p=>p.sym===d.sym)&&pick.length<2)pick.push(d);
+  const t0s=Date.now();S.best=pick.map(d=>{if(d.score>=min){const x=add(d);if(auto&&x.t0>=t0s)x.auto=1;return x}d.weak=1;return d});save();
+  setMsg(pick.length?`${tf} scan complete: ${list.length} coin check hue, ${res.length} setup mile.`:`${tf} pe abhi koi setup nahi. Thori der baad dobara scan karein.`);
+  render();if(pick.length&&!auto){S.sym=pick[0].sym;S.tf=tf;await load(S.best[0])}
+ }catch(e){setMsg('Scan error: '+e.message+' (Binance limit ho sakti hai, 1 minute ruk kar try karein)')}
+ S.busy=0;document.querySelectorAll('.sc').forEach(b=>b.disabled=0)}
+
+/* ---- Single coin ---- */
+function resolve(v){v=v.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!v)return S.sym;
+ return S.syms.includes(v)?v:S.syms.includes(v+'USDT')?v+'USDT':S.syms.find(s=>s.startsWith(v))||S.syms.find(s=>s.includes(v))||null}
+async function analyse(silent){
+ const d=detect(S.c,S.tf);
+ if(!d){S.sig=null;if(!silent)setMsg('Abhi confirmed setup nahi — neeche trade plan dekhein. Chart live hai, har naye candle par dobara check hoga.');return}
+ d.sym=S.sym;await htf(d);const min=+$('min').value;
+ if(d.score>=min&&!d.block)S.sig=add(d);else{d.weak=1;S.sig=d}
+ setMsg(d.weak?`Setup track nahi kiya: score ${d.score} (min ${min}) · ${d.bias}`:'Setup mila aur live track ho raha hai.')}
+async function load(pin,skip){
+ setMsg('Chart load ho raha hai...');
+ try{S.c=await kl(S.sym,S.tf,LIM(S.tf))}catch(e){setMsg('Coin load nahi hua: '+e.message);return}
+ S.px=S.c[S.c.length-1].c;S.dv=null;S.ymx=null;S.sh=0;S.pan=0;S.nv=70;$('sy').textContent=S.sym;tabs();conn();
+ S.sig=pin||S.trk.find(t=>t.sym===S.sym&&(t.st==='PENDING'||t.st==='OPEN'))||null;
+ if(!S.sig){if(!skip)await analyse();else setMsg('Abhi confirmed setup nahi — neeche trade plan dekhein.')}else setMsg(S.sig.weak?'Kamzor setup (track nahi) — neeche plan dekhein.':'Signal live track ho raha hai.');S.pk=null;mtf().then(()=>{S.snapT=0;upd()}).catch(()=>{});
+ upd();draw()}
+function liveCheck(p,sym){let ch=0;for(const t of S.trk)if(t.sym===sym&&(t.st==='PENDING'||t.st==='OPEN')&&step(t,{h:p,l:p,c:p},1)){t.tc=Date.now();ch=1;navigator.vibrate&&navigator.vibrate([200,100,200])}if(ch){save();render()}}
+function apply(b,sym,tf){
+ if(sym!==S.sym||tf!==S.tf)return;const L=S.c[S.c.length-1];if(L&&b.t<L.t)return;
+ if(L&&L.t===b.t){if(Date.now()-(S.tt||0)<1500){b.h=Math.max(b.h,L.h);b.l=Math.min(b.l,L.l);b.c=L.c}S.c[S.c.length-1]=b}
+ else{S.c.push(b);if(S.pan>.01)S.pan++;else S.sh=1;if(S.c.length>1700)S.c.shift();if(!S.sig||S.sig.sym!==sym)analyse(1).then(()=>{upd();S.dirty=1})}
+ S.px=b.c;S.last=Date.now();S.dirty=1;liveCheck(b.c,sym)}
+function tickPx(m,sym,tf){
+ const p=+m.p,L=S.c[S.c.length-1];S.tt=Date.now();if(sym!==S.sym||tf!==S.tf||!L)return;
+ if(m.T<L.t+TFM[tf]*6e4){L.c=p;if(p>L.h)L.h=p;if(p<L.l)L.l=p}
+ S.px=p;S.last=Date.now();S.dirty=1;liveCheck(p,sym)}
+function conn(){
+ if(S.ws)S.ws.close();const sym=S.sym,tf=S.tf,s=sym.toLowerCase(),w=new WebSocket(`${W}${s}@kline_${tf}/${s}@aggTrade`);S.ws=w;S.wt=S.last=Date.now();
+ w.onopen=()=>$('dot').classList.add('on');
+ w.onmessage=e=>{const m=JSON.parse(e.data).data;if(!m)return;S.wt=Date.now();
+  if(m.e==='kline'){const k=m.k;apply({t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v},sym,tf)}else if(m.e==='aggTrade')tickPx(m,sym,tf)};
+ w.onclose=()=>{if(S.ws===w){$('dot').classList.remove('on');setTimeout(()=>S.ws===w&&conn(),2000)}}}
+async function poll(){
+ if(!S.c.length||Date.now()-S.wt<4000)return;const sym=S.sym,tf=S.tf;
+ try{(await kl(sym,tf,2)).forEach(b=>apply(b,sym,tf))}catch(e){}
+ if(Date.now()-S.wt>20000)conn()}
+
+/* ---- UI ---- */
+function tabs(){$('tfs').innerHTML=Object.keys(TFM).map(t=>`<button class="${t===S.tf?'a':''}" data-t="${t}">${t}</button>`).join('')}
+function upd(){renderPlan();
+ $('pr').textContent=fmt(S.px);const T=S.sig,ag=Math.round((Date.now()-(S.last||Date.now()))/1e3);$('ag').textContent=(ag<6?'🟢 live':'🟠 '+ag+'s se price same / feed check ho rahi hai')+' · '+fmt(S.px);
+ if(!T||T.sym!==S.sym){$('sb').textContent='';return}
+ const r=liveR(T),rs=r==null?'':` · ${r>=0?'+':''}${(+r).toFixed(2)}R`;
+ $('sb').innerHTML=`<span class="${T.side==='LONG'?'g':'r'}">${T.side} ${T.tf}</span> · ${T.st?stx(T):'<span class="w">kamzor setup (track nahi)</span>'}${rs}`}
+function card(t){
+ const risk=+$('rk').value||1,q=risk/Math.abs(t.ent-t.sl);
+ return`<div class="card ${t.side[0]}" data-id="${t.id||''}"><div class="h">${t.side} ${t.sym}<span class="tag">${t.tf}</span></div>
+ <p class="m">${t.mode==='abhi'?'Abhi entry':'Limit entry'} · button dabayen, price copy hoga:</p>${cps(t,q)}
+ <p class="m">${t.kind||'Sweep+FVG'} · Score ${t.score}% · TP tak ${(Math.abs(t.tp-t.ent)/t.ent*100).toFixed(2)}% · 1:${RR}${t.bias?' · '+t.bias:''}</p>
+ <p class="m">$${risk} risk · size ${fmt(q)} coin (~$${(q*t.ent).toFixed(1)})<br>TP1 par 50% band karein aur SL entry par le aayein. TP3 tak poora: +$${(risk*2.25).toFixed(2)} · fees ~$${(risk*cost(t)).toFixed(2)}</p>${t.weak?'<p class="w">⚠ Score kam ya trend khilaf — is trade ko skip karein</p>':''}${t.st?`<p>${stx(t)}</p>`:''}</div>`}
+function render(){
+ $('best').innerHTML=S.best.length?S.best.map(card).join(''):'<div class="m" style="padding:0 12px">AUTO 1m / 5m / 15m dabayein.</div>';
+ const cl=S.trk.filter(t=>['TP','SL','TIMEOUT'].includes(t.st)),w=cl.filter(t=>pnl(t)>0).length,net=cl.reduce((a,t)=>a+t.r,0);
+ {const W=cl.filter(t=>pnl(t)>0),Ls=cl.filter(t=>!(pnl(t)>0)),gp=W.reduce((a,t)=>a+pnl(t),0),gl=-Ls.reduce((a,t)=>a+pnl(t),0),n=cl.length,net$=gp-gl,aw=W.length?gp/W.length:0,al=Ls.length?gl/Ls.length:0,ratio=al?aw/al:0,wr=n?W.length/n*100:0,be=ratio?100/(1+ratio):0,op=S.trk.filter(t=>['OPEN','PENDING'].includes(t.st)).length,pc=k=>n?Math.round(k/n*100)+'%':'-',tl=k=>W.filter(t=>(t.tpl||3)===k).length,slc=cl.filter(t=>t.st==='SL').length,toc=cl.filter(t=>t.st==='TIMEOUT').length;
+ $('st').innerHTML=n?`<div class="m" style="margin-bottom:6px">Fixed risk har trade · fees 0.1% shamil (andaza)</div><div class="sg"><div>Total band<b>${n}</b></div><div>Abhi chal rahi<b>${op}</b></div><div>Profit (TP)<b class="g">${W.length} · ${pc(W.length)}</b></div><div>Loss<b class="r">${Ls.length} · ${pc(Ls.length)}</b></div><div>Total profit<b class="g">+$${gp.toFixed(2)}</b></div><div>Total loss<b class="r">-$${gl.toFixed(2)}</b></div><div>Average win<b class="g">+$${aw.toFixed(2)}</b></div><div>Average loss<b class="r">-$${al.toFixed(2)}</b></div><div>Win : Loss ratio<b>${ratio.toFixed(2)} : 1</b></div><div>Break-even win%<b>${be.toFixed(0)}%</b></div><div style="grid-column:1/3">Net<b class="${net$>=0?'g':'r'}">${net$>=0?'+':'-'}$${Math.abs(net$).toFixed(2)}</b></div></div><div class="m" style="margin-top:8px">TP1: ${tl(1)} · TP3: ${tl(3)} · SL: ${slc} · Timeout: ${toc}<br>Aapka win ${wr.toFixed(0)}% hai, profit ke liye ${be.toFixed(0)}% chahiye → ${wr>=be?'<b class="g">abhi profit mein</b>':'<b class="r">abhi loss mein</b>'}</div>`:'<span class="m">Abhi koi trade band nahi hua.</span>'}
+ $('trk').innerHTML=[...S.trk].reverse().slice(0,25).map(t=>{const r=liveR(t);
+  return`<div class="tr" data-id="${t.id}"><span class="${t.side==='LONG'?'g':'r'}">${t.side[0]} ${t.sym} ${t.tf}</span><span>${stx(t)}${r==null?'':` ${r>=0?'+':''}${(+r).toFixed(1)}R`}${['TP','SL','TIMEOUT'].includes(t.st)?` · ${$p(pnl(t))}`:''}</span></div>`}).join('')}
+
+/* ---- Chart ---- */
+function draw(){
+ const cv=$('cv'),x=cv.getContext('2d'),dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);const c=S.c.slice();if(c.length<30)return;
+ const La=c[c.length-1],dv=S.dv&&S.dv.t===La.t?S.dv:(S.dv={t:La.t,o:La.o,h:La.o,l:La.o,c:La.o});let mv=0;
+ for(const q of['h','l','c']){const d=La[q]-dv[q];if(Math.abs(d)>Math.abs(La.c)*1e-7){dv[q]+=d*.35;mv=1}else dv[q]=La[q]}
+ if(S.sh>0){S.sh*=.78;if(S.sh<.02)S.sh=0;else mv=1}S.mv=mv;
+ c[c.length-1]={t:La.t,o:La.o,v:La.v,h:Math.max(dv.h,dv.c),l:Math.min(dv.l,dv.c),c:dv.c};
+ const NV=S.nv,EX=12,R=66,T=12,B=10,cw=(w-R)/(NV+EX);S.pan=Math.max(0,Math.min(S.pan,c.length-NV));const lo0=Math.max(0,Math.floor(c.length-NV-S.pan)-2),hi0=Math.min(c.length,Math.ceil(c.length+EX-S.pan)+2),vis=c.slice(lo0,hi0),off=lo0,sg=S.sig&&S.sig.sym===S.sym?S.sig:null;
+ let mx=Math.max(...vis.map(k=>k.h)),mn=Math.min(...vis.map(k=>k.l));
+ if(sg){mx=Math.max(mx,sg.tp,sg.sl,sg.ent);mn=Math.min(mn,sg.tp,sg.sl,sg.ent)}
+ const qw=S.wait;if(!sg&&qw&&qw.sym===S.sym){const t3=qw.ent+3*(qw.ent-qw.sl);mx=Math.max(mx,t3,qw.sl);mn=Math.min(mn,t3,qw.sl)}
+ const pad=(mx-mn)*.06;mx+=pad;mn-=pad;
+ if(S.ymx==null){S.ymx=mx;S.ymn=mn}else{S.ymx+=(mx-S.ymx)*.25;S.ymn+=(mn-S.ymn)*.25;if(Math.abs(mx-S.ymx)+Math.abs(mn-S.ymn)>(mx-mn)*.002)S.mv=1;else{S.ymx=mx;S.ymn=mn}}mx=S.ymx;mn=S.ymn;
+ const Y=v=>T+(mx-v)/(mx-mn)*(h-T-B),X=i=>(i-(c.length-NV)+S.pan+(S.sh||0))*cw+cw/2,ix=t=>c.findIndex(k=>k.t===t);
+ x.font='12px system-ui';x.textBaseline='middle';
+ for(let i=0;i<=5;i++){const v=mx-(mx-mn)*i/5,y=Y(v);x.strokeStyle='#1a2230';x.beginPath();x.moveTo(0,y);x.lineTo(w-R,y);x.stroke();x.fillStyle='#8a94a6';x.fillText(fmt(v),w-R+6,y)}
+ const zone=(a,b,x0,col)=>{x0=Math.max(0,Math.min(x0,w-R));x.fillStyle=col;x.fillRect(x0,Math.min(Y(a),Y(b)),w-R-x0,Math.abs(Y(a)-Y(b)))};
+ if(sg){const f=ix(sg.tfv);if(f>0)zone(sg.lo,sg.hi,Math.max(0,X(f-1)),'rgba(224,177,60,.18)');
+  let s0=c.findIndex(k=>k.t+TFM[S.tf]*6e4>=sg.t0);if(s0<0)s0=c.length-1;const x0=Math.min(w-R,Math.max(0,X(s0)));
+  zone(sg.ent,sg.tp,x0,'rgba(46,189,133,.22)');zone(sg.ent,sg.sl,x0,'rgba(246,70,93,.22)');
+  x.setLineDash([]);x.strokeStyle='#e6eaf2';x.beginPath();x.moveTo(x0,Y(sg.ent));x.lineTo(w-R,Y(sg.ent));x.stroke();
+  x.textAlign='right';const q=tps(sg);x.setLineDash([5,4]);x.strokeStyle='rgba(46,189,133,.7)';q.slice(0,2).forEach(v=>{x.beginPath();x.moveTo(x0,Y(v));x.lineTo(w-R,Y(v));x.stroke()});x.setLineDash([]);[['ENTRY',sg.ent,'#e6eaf2',-8],['SL',sg.sl,'#f6465d',-8],['TP1',q[0],'#2ebd85',8],['TP2',q[1],'#2ebd85',8],['TP3',q[2],'#2ebd85',8]].forEach(([l,v,col,o])=>{x.fillStyle=col;x.fillText(`${sg.plan?'PLAN ':''}${l} ${fmt(v)}`,w-R-4,Y(v)+o)});x.textAlign='left'}
+ const cl=c.map(k=>k.c),E9=ema(cl,9),E21=ema(cl,21);
+ [[E9,'#5b8cff'],[E21,'#a974ff']].forEach(([e,col])=>{x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();vis.forEach((k,i)=>{const px=X(off+i),py=Y(e[off+i]);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});x.lineWidth=1;
+ const lv=[];for(let i=off+3;i<Math.min(c.length-3,hi0);i++){const hh=c.slice(i-3,i+4);if(c[i].h===Math.max(...hh.map(k=>k.h)))lv.push(c[i].h);if(c[i].l===Math.min(...hh.map(k=>k.l)))lv.push(c[i].l)}
+ x.setLineDash([6,5]);x.strokeStyle='rgba(224,177,60,.7)';lv.sort((a,b)=>Math.abs(a-S.px)-Math.abs(b-S.px)).slice(0,4).forEach(v=>{x.beginPath();x.moveTo(0,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.fillStyle='#e0b13c';x.fillText('S/R '+fmt(v),4,Y(v)-8)});x.setLineDash([]);
+ overlay(x,c,vis,off,X,Y,cw,w-R,h-B);
+ vis.forEach((k,i)=>{const px=X(off+i),up=k.c>=k.o;x.strokeStyle=x.fillStyle=up?'#2ebd85':'#f6465d';
+  x.beginPath();x.moveTo(px,Y(k.h));x.lineTo(px,Y(k.l));x.stroke();x.fillRect(px-cw*.35,Math.min(Y(k.o),Y(k.c)),Math.max(1,cw*.7),Math.max(1,Math.abs(Y(k.o)-Y(k.c))))});
+ if(sg){const s=ix(sg.tsw);if(s>=0){const p=Math.max(0,ix(sg.tpv));x.setLineDash([4,4]);x.strokeStyle='#e0b13c';x.beginPath();x.moveTo(X(p),Y(sg.lv));x.lineTo(X(s)+10,Y(sg.lv));x.stroke();x.setLineDash([]);x.fillStyle='#e0b13c';x.fillText(sg.kind==='Break+Retest'?'Retest':sg.kind==='Trend Ride'?'Trend':'Sweep',X(s)-14,Y(sg.lv)+(sg.side==='LONG'?16:-14))}}
+ const L=c[c.length-1],y=Y(L.c);x.setLineDash([3,4]);x.strokeStyle=L.c>=L.o?'#2ebd85':'#f6465d';x.beginPath();x.moveTo(0,y);x.lineTo(w-R,y);x.stroke();x.setLineDash([]);
+ x.fillStyle=L.c>=L.o?'#2ebd85':'#f6465d';x.fillRect(w-R,y-10,R,20);x.fillStyle='#fff';x.fillText(fmt(L.c),w-R+4,y)}
+
+/* ---- Events + init ---- */
+$('tfs').onclick=e=>{const t=e.target.dataset.t;if(t){S.tf=t;load()}};
+$('an').onclick=coin;
+$('q').onkeydown=e=>e.key==='Enter'&&$('an').click();
+document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>scan(b.dataset.tf));
+const open=e=>{const el=e.target.closest('[data-id]');if(!el)return;const t=S.trk.find(t=>String(t.id)===el.dataset.id)||S.best.find(t=>String(t.id)===el.dataset.id);if(t){S.sym=t.sym;S.tf=t.tf;load(t);scrollTo(0,0)}};
+$('best').onclick=open;$('trk').onclick=open;
+document.addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const v=b.dataset.v,t=b.textContent,done=()=>{b.classList.add('ok');b.textContent='✓ Copied '+v;setTimeout(()=>{b.classList.remove('ok');b.textContent=t},900)};
+ const fb=()=>{const a=document.createElement('textarea');a.value=v;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();done()};
+ navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(v).then(done,fb):fb()});
+$('clr').onclick=()=>{if(confirm('Saari tracker history delete karein?')){S.trk=[];S.best=[];save();render()}};
+$('rk').oninput=render;addEventListener('resize',draw);
+{const cv=$('cv'),P=new Map();let ld=0;cv.style.touchAction='pan-y';cv.style.cursor='grab';
+const kick=()=>{S.dirty=1;S.mv=1},pd=()=>{const a=[...P.values()];return Math.abs(a[0]-a[1])},zm=f=>{S.nv=Math.max(15,Math.min(S.c.length,S.nv*f));kick()};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,e.clientX);if(P.size===2)ld=pd()});
+cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);P.set(e.pointerId,e.clientX);
+ if(P.size===1)S.pan+=(e.clientX-o)/((cv.clientWidth-66)/(S.nv+12));
+ else if(P.size===2){const d=pd();if(ld>5&&d>5)zm(ld/d);ld=d}kick()});
+const pu=e=>{P.delete(e.pointerId);ld=0};cv.addEventListener('pointerup',pu);cv.addEventListener('pointercancel',pu);
+cv.addEventListener('wheel',e=>{e.preventDefault();zm(e.deltaY>0?1.15:.87)},{passive:false});
+$('b1').onclick=()=>{S.nv=Math.min(S.c.length,Math.ceil(1440/TFM[S.tf]));S.pan=0;kick()};
+$('b2').onclick=()=>zm(.7);$('b3').onclick=()=>zm(1.4);$('b4').onclick=()=>{S.pan=0;kick()}}
+async function btCore(tf,list,lim,prog){
+ const Rs={sw:[],br:[],pb:[],tr:[]},cs={},strat={sw:[side],br:[sideR],pb:[sidePB],tr:[sideTR]},q=[...list];let n=0;
+ const wk=async()=>{while(q.length){const sym=q.shift();let c;try{c=await kl(sym,tf,lim)}catch(e){continue}cs[sym]=c;prog&&prog(++n);
+  for(const key in strat){let i=100;while(i<c.length-2){const d=detect(c.slice(Math.max(0,i-258),i+1).concat(c[i]),tf,strat[key]);if(!d){i++;continue}
+   const T={...d,sym,st:d.mode==='abhi'?'OPEN':'PENDING',age:0,hold:0};let j=i+1,done=0;
+   for(;j<c.length;j++)if(step(T,c[j],0)){done=1;break}
+   if(!done)break;if(['TP','SL','TIMEOUT'].includes(T.st))Rs[key].push(T);i=j+1}}
+  await new Promise(r=>setTimeout(r))}};
+ await Promise.all(Array.from({length:4},wk));return{Rs,cs}}
+const STN={sw:'Sweep + FVG',br:'Break + Retest',pb:'EMA Pullback',tr:'Trend Ride'};
+const trn=c=>{if(c.length<80||adxv(c)<20)return 0;const cl=c.map(x=>x.c),n=c.length-1,e9=ema(cl,9)[n],e21=ema(cl,21)[n],e50=ema(cl,50)[n];return e9>e21&&e21>e50?1:e9<e21&&e21<e50?-1:0};
+async function analyze(){
+ if(S.busy)return setMsg('Scan chal raha hai, thora ruk jayein.');S.busy=1;const out=$('ma'),btn=$('mab');btn.disabled=1;
+ try{const list=S.syms.filter(x=>S.vol[x]>=2e6).sort((a,b)=>S.vol[b]-S.vol[a]).slice(0,12),rows=[];let cs15={};
+  for(const tf of['15m','5m','1m']){const{Rs,cs}=await btCore(tf,list,700,k=>{out.innerHTML=`<div class="m">Market analyze: ${tf} · ${k}/${list.length} coin...</div>`});if(tf==='15m')cs15=cs;
+   for(const k in Rs){const a=Rs[k],w=a.filter(t=>pnl(t)>0).length;rows.push({tf,k,n:a.length,wr:a.length?w/a.length*100:0,u:a.reduce((x,t)=>x+pnl(t),0)})}}
+  const tr=Object.values(cs15).map(trn),up=tr.filter(x=>x>0).length,dn=tr.filter(x=>x<0).length,sd=tr.length-up-dn,bt=cs15.BTCUSDT?trn(cs15.BTCUSDT):null,
+   mood=up>=dn*2&&up>=tr.length*.4?'🟢 Market uptrend mein hai':dn>=up*2&&dn>=tr.length*.4?'🔴 Market downtrend mein hai':'⚪ Market mixed / sideways hai',
+   best=rows.filter(r=>r.n>=8).sort((a,b)=>b.u-a.u)[0],all=[...rows].sort((a,b)=>b.u-a.u);
+  out.innerHTML=`<div class="sg" style="grid-template-columns:1fr"><div><b style="font-size:16px">${mood}</b><br>${tr.length} bade coin (15m): 🟢 up ${up} · 🔴 down ${dn} · ⚪ sideways ${sd}${bt!=null?` · BTC: ${bt>0?'up':bt<0?'down':'sideways'}`:''}</div>
+  <div>${best?`<b class="g">Abhi sab se behtar: ${best.tf} par ${STN[best.k]}</b><br>${best.n} trades · win ${best.wr.toFixed(0)}% · net ${$p(best.u)}<br><button class="cbn" style="width:100%;margin-top:8px;border-color:var(--g);color:var(--g)" data-ap="${best.tf}:${best.k}">✅ ${best.tf} par ${STN[best.k]} lagao</button>`:'<b class="r">Data kam hai</b> — kisi bhi combo ki 8 trades poori nahi hui, abhi koi saaf jawab nahi.'}</div>
+  <div class="m">${all.map(r=>`${r.tf} · ${STN[r.k]}: ${r.n} trades · win ${r.wr.toFixed(0)}% · <span class="${r.u>=0?'g':'r'}">${$p(r.u)}</span>`).join('<br>')}</div>
+  <div class="m">Pichla data: 15m ~${(700*15/1440).toFixed(0)} din, 5m ~${(700*5/1440).toFixed(1)} din, 1m ~${(700/60).toFixed(0)} ghante · ${list.length} coin · fixed risk, fees shamil. Ye pichla nateeja hai, aage ki guarantee nahi.</div></div>`
+ }catch(e){out.innerHTML='<div class="r">Analyze error: '+e.message+'</div>'}
+ btn.disabled=0;S.busy=0}
+$('mab').onclick=analyze;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ap]');if(!b)return;const[tf,k]=b.dataset.ap.split(':');SM[tf]=k;localStorage.sd_sm=JSON.stringify(SM);$('sm'+tf).value=k;b.textContent='✓ '+tf+' par '+STN[k]+' lag gayi';setMsg(tf+' ki strategy: '+STN[k])});
+async function backtest(tf){
+ if(S.busy)return setMsg('Scan chal raha hai, thora ruk jayein.');S.busy=1;const out=$('bt');
+ try{const list=S.syms.filter(x=>S.vol[x]>=2e6).sort((a,b)=>S.vol[b]-S.vol[a]).slice(0,20),min=+$('min').value;const{Rs}=await btCore(tf,list,1500,k=>{out.innerHTML=`<div class="m">${tf} backtest: ${k}/${list.length} coin...</div>`});
+  const f=a=>{const w=a.filter(t=>pnl(t)>0),l=a.filter(t=>!(pnl(t)>0)),gp=w.reduce((x,t)=>x+pnl(t),0),gl=-l.reduce((x,t)=>x+pnl(t),0);return{n:a.length,wr:a.length?w.length/a.length*100:0,r:a.reduce((x,t)=>x+t.r,0),u:gp-gl,aw:w.length?gp/w.length:0,al:l.length?gl/l.length:0,pf:gl?gp/gl:0,dd:maxDD(a)}};
+  const card=(nm,a)=>{const x=f(a),y=f(a.filter(t=>t.score>=min));return`<div><b style="font-size:15px">${nm}</b><br>Trades: ${x.n}<br>Win: <b>${x.wr.toFixed(0)}%</b><br>Net: <b class="${x.u>=0?'g':'r'}">${x.r>=0?'+':''}${x.r.toFixed(1)}R · ${$p(x.u)}</b><br>Profit factor: ${x.pf.toFixed(2)}<br>Max drawdown: -$${x.dd.toFixed(2)}<br>Avg win ${$p(x.aw)} / loss -$${x.al.toFixed(2)}<br><span class="m">Score ${min}+: ${y.n} trades · win ${y.wr.toFixed(0)}% · ${$p(y.u)}</span></div>`};
+  const A3=[['Sweep + FVG','sw'],['Break + Retest','br'],['EMA Pullback','pb'],['Trend Ride','tr']].map(([nm,k])=>({nm,...f(Rs[k])})),bst=A3.slice().sort((x,y)=>y.u-x.u)[0],tot=A3.reduce((x,y)=>x+y.n,0),mn=Math.min(...A3.map(y=>y.n));
+  out.innerHTML=`<div class="m" style="margin-bottom:6px">${tf} · ${list.length} coin · ${Math.round(1500*TFM[tf]/1440)} din ka data · fixed risk · fees shamil · 1h/BTC filter backtest mein nahi</div><div class="sg">${card('Sweep + FVG',Rs.sw)}${card('Break + Retest',Rs.br)}${card('EMA Pullback',Rs.pb)}${card('Trend Ride',Rs.tr)}</div><div style="margin-top:8px">${tot?`Behtar (net $ ke hisaab se): <b class="g">${bst.nm}</b>`:'Koi trade nahi bani.'}${mn<100?'<br><span class="m">⚠ 100 se kam trades hain, nateeja pakka nahi — sirf andaza.</span>':''}</div>`
+ }catch(e){out.innerHTML='<div class="r">Backtest error: '+e.message+'</div>'}
+ S.busy=0}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b)backtest(b.dataset.b)});
+['1m','5m','15m'].forEach(t=>{const e=$('sm'+t);e.value=SM[t]||(t==='5m'?'br':'sw');e.onchange=()=>{SM[t]=e.value;localStorage.sd_sm=JSON.stringify(SM);setMsg(t+' ki strategy badal gayi, agla scan naye rule se hoga.')}});
+let aT=null,aWl=null;
+const aWake=async()=>{try{if('wakeLock' in navigator&&!aWl){aWl=await navigator.wakeLock.request('screen');aWl.addEventListener('release',()=>{aWl=null})}}catch(e){}};
+S.auto=localStorage.getItem('autoTf')||'';S.ast=S.auto?'on':'off';
+function autoNext(){clearTimeout(aT);if(!S.auto)return;const ms=TFM[S.auto]*6e4;S.anext=Math.ceil(Date.now()/ms)*ms+4000;if(S.anext-Date.now()<5000)S.anext+=ms;aT=setTimeout(autoRun,S.anext-Date.now())}
+async function autoRun(){if(!S.auto)return;clearTimeout(aT);if(S.busy){S.anext=Date.now()+15000;aT=setTimeout(autoRun,15000);return}await scan(S.auto,1);autoNext()}
+function autoUI(f){const el=$('au');if(!el)return;const k=S.ast+(S.auto||'');
+ if(f||el.dataset.k!==k){el.dataset.k=k;el.innerHTML=S.ast==='on'?`<div class="m" id="aus"></div><button class="cbn" style="width:100%;margin-top:8px;border-color:var(--r);color:var(--r)" data-a="off">⏹ Auto OFF karein</button>`:S.ast==='ask'?`<p>Auto kis time frame par chalana hai?</p><div class="row"><button class="cbn" data-a="1m">1m</button><button class="cbn" data-a="5m">5m</button><button class="cbn" data-a="15m">15m</button></div><button class="cbn" style="width:100%;margin-top:8px" data-a="cancel">Cancel</button>`:`<div class="m">Auto OFF hai. ON karne par naye setups khud tracker mein lagte rahenge.</div><button class="cbn" style="width:100%;margin-top:8px;border-color:var(--g);color:var(--g)" data-a="ask">🤖 Auto ON karein</button>`}
+ const a=$('aus');if(a){const n=S.trk.filter(t=>t.auto).length,sec=Math.max(0,Math.round((S.anext-Date.now())/1000));a.innerHTML=`🟢 <b>Auto ON — ${S.auto}</b><br>${S.busy?'Scan chal raha hai...':'Agla scan '+Math.floor(sec/60)+'m '+sec%60+'s mein'} · Auto trades ab tak: ${n}<br>Page khula aur screen on rakhein.`}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='ask')S.ast='ask';else if(a==='cancel')S.ast='off';
+ else if(a==='off'){S.auto='';S.ast='off';localStorage.removeItem('autoTf');clearTimeout(aT);if(aWl)aWl.release()}
+ else{S.auto=a;S.ast='on';localStorage.setItem('autoTf',a);aWake();autoRun()}
+ autoUI()});
+setInterval(autoUI,1000);if(S.auto){autoNext();aWake()}autoUI(1);
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&S.auto){aWake();if(Date.now()>S.anext)autoRun()}if(document.visibilityState==='visible'&&S.c.length){try{S.c=await kl(S.sym,S.tf,LIM(S.tf));S.px=S.c[S.c.length-1].c}catch(e){}conn();tick();upd();draw()}});
+setInterval(()=>{if(S.c.length)mtf().then(()=>upd()).catch(()=>{})},30000);setInterval(poll,2000);setInterval(upd,1000);
+let lu=0;(function loop(t){if(S.dirty||S.mv){S.dirty=0;S.mv=0;draw();if(t-lu>250){lu=t;upd()}}requestAnimationFrame(loop)})(0);
+(async()=>{tabs();render();
+ try{(await get('ticker/24hr')).forEach(t=>{if(t.symbol.endsWith('USDT')&&!t.symbol.includes('_')){S.syms.push(t.symbol);S.vol[t.symbol]=+t.quoteVolume}});
+  $('dl').innerHTML=S.syms.map(s=>`<option value="${s.replace('USDT','')}">`).join('')}catch(e){setMsg('Binance se connect nahi ho paya: '+e.message)}
+ await load();setInterval(tick,5000);tick()})();
+</script><script>
+const OV={vw:1,bb:1,tl:1,fb:1,vo:1};
+const maxDD=a=>{let e=0,p=0,d=0;[...a].sort((x,y)=>x.t0-y.t0).forEach(t=>{e+=pnl(t);p=Math.max(p,e);d=Math.max(d,p-e)});return d};
+function overlay(x,c,vis,off,X,Y,cw,W,H){
+ x.save();x.beginPath();x.rect(0,0,W,H+10);x.clip();
+ const line=(f,col,dash=[])=>{x.strokeStyle=col;x.setLineDash(dash);x.beginPath();vis.forEach((k,i)=>{const v=f(off+i);i?x.lineTo(X(off+i),Y(v)):x.moveTo(X(off+i),Y(v))});x.stroke();x.setLineDash([])};
+ if(OV.vo){const m=Math.max(...vis.map(k=>k.v))||1;vis.forEach((k,i)=>{x.fillStyle=k.c>=k.o?'rgba(25,201,139,.3)':'rgba(246,70,93,.3)';const z=k.v/m*H*.16;x.fillRect(X(off+i)-cw*.35,H-z,Math.max(1,cw*.7),z)})}
+ if(OV.vw){const E=ema(c.map(k=>k.c),50);line(i=>E[i],'#ff9f43');let day,pv=0,v=0;const V=c.map(k=>{const d=Math.floor(k.t/864e5);if(d!==day){day=d;pv=v=0}pv+=(k.h+k.l+k.c)/3*k.v;v+=k.v;return v?pv/v:k.c});line(i=>V[i],'#22d3ee')}
+ if(OV.bb){const band=(i,s)=>{const a=c.slice(Math.max(0,i-19),i+1).map(k=>k.c),m=a.reduce((p,q)=>p+q)/a.length;return m+s*2*Math.sqrt(a.reduce((p,q)=>p+(q-m)**2,0)/a.length)};line(i=>band(i,1),'#64748b',[2,3]);line(i=>band(i,-1),'#64748b',[2,3])}
+ if(OV.tl)[['h',1,'#f6465d'],['l',-1,'#19c98b']].forEach(([key,d,col])=>{const P=[];for(let i=off+4;i<Math.min(c.length-4,off+vis.length);i++)if(c.slice(i-4,i+5).every(k=>d*k[key]<=d*c[i][key]))P.push(i);
+  if(P.length<2)return;const[a,b]=P.slice(-2),e=c.length+8,m=(c[b][key]-c[a][key])/(b-a);x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(X(a),Y(c[a][key]));x.lineTo(X(e),Y(c[a][key]+m*(e-a)));x.stroke();x.lineWidth=1});
+ if(OV.fb){const hi=Math.max(...vis.map(k=>k.h)),lo=Math.min(...vis.map(k=>k.l));[.382,.5,.618].forEach(f=>{const v=hi-(hi-lo)*f;x.strokeStyle='rgba(169,116,255,.6)';x.beginPath();x.moveTo(0,Y(v));x.lineTo(W,Y(v));x.stroke();x.fillStyle='#a974ff';x.fillText('Fib '+f,W/2,Y(v)-7)})}
+ const q=S.wait;if(q&&q.sym===S.sym&&!(S.sig&&S.sig.sym===S.sym)){const R=q.ent-q.sl,x0=W*.55,z=(a,b,col)=>{x.fillStyle=col;x.fillRect(x0,Math.min(Y(a),Y(b)),W-x0,Math.abs(Y(a)-Y(b)))};
+  z(q.ent,q.ent+3*R,'rgba(25,201,139,.2)');z(q.ent,q.sl,'rgba(246,70,93,.22)');
+  [['INTEZAR entry',q.ent,'#e6eaf2'],['SL',q.sl,'#f6465d'],['TP1',q.ent+1.5*R,'#19c98b'],['TP2',q.ent+2*R,'#19c98b'],['TP3',q.ent+3*R,'#19c98b']].forEach(([l,v,col])=>{x.strokeStyle=x.fillStyle=col;x.setLineDash([3,5]);x.beginPath();x.moveTo(x0,Y(v));x.lineTo(W,Y(v));x.stroke();x.setLineDash([]);x.fillText(l+' '+fmt(v),x0+4,Y(v)-7)})}
+ x.restore()}
+document.querySelectorAll('.ov').forEach(b=>b.onclick=()=>{const k=b.dataset.o;OV[k]^=1;b.classList.toggle('a',!!OV[k]);draw()});
+const rsi=a=>{let g=0,l=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1],u=Math.max(d,0),v=Math.max(-d,0);if(i<=14){g+=u/14;l+=v/14}else{g=(g*13+u)/14;l=(l*13+v)/14}}return l?100-100/(1+g/l):100};
+setInterval(()=>{if(S.c.length<60)return;const t=trend(S.c);$('ind').textContent=`RSI ${rsi(S.c.map(k=>k.c)).toFixed(0)} · ADX ${adxv(S.c).toFixed(0)} · Trend ${t>0?'up':t<0?'down':'sideways'}`},1000);
+/* live market board */
+const LM={};
+function market(){const w=new WebSocket(W+'!ticker@arr');w.onmessage=e=>{(JSON.parse(e.data).data||[]).forEach(t=>{if(!t.s.endsWith('USDT')||t.s.includes('_'))return;LM[t.s]={s:t.s,p:+t.c,ch:+t.P,v:+t.q};S.pm[t.s]=+t.c;S.vol[t.s]=+t.q})};w.onclose=()=>setTimeout(market,3000)}
+function board(){const m=$('ms').value,a=Object.values(LM).filter(t=>t.v>=2e6).sort((a,b)=>m==='g'?b.ch-a.ch:m==='l'?a.ch-b.ch:b.v-a.v).slice(0,12);
+ if(a.length)$('mk').innerHTML=a.map(t=>`<div class="tr" data-s="${t.s}"><span>${t.s}</span><span>${fmt(t.p)} <b class="${t.ch>=0?'g':'r'}">${t.ch>=0?'+':''}${t.ch.toFixed(2)}%</b></span></div>`).join('')}
+$('mk').onclick=e=>{const r=e.target.closest('[data-s]');if(r){S.sym=r.dataset.s;load();scrollTo(0,0)}};
+market();setInterval(board,2000);
+/* alerts */
+let on=0,ac,hit,seen={};
+function beep(){if(!ac)return;[0,.25,.5,.75].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=d%.5?1175:880;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.18)})}
+function ring(text,t){beep();navigator.vibrate&&navigator.vibrate([300,100,300,100,300]);const p=$('pop');p.textContent=text;p.style.display='block';hit=t;try{Notification.permission==='granted'&&new Notification('ppkr best entry',{body:text})}catch(e){}}
+$('pop').onclick=()=>{$('pop').style.display='none';if(hit){S.sym=hit.sym;S.tf=hit.tf;load(hit);scrollTo(0,0)}};
+const add0=add;add=d=>{const n=S.trk.length,t=add0(d);if(on&&S.trk.length>n)ring(`🔔 ${t.side} ${t.sym} ${t.tf} · Entry ${fmt(t.ent)} · SL ${fmt(t.sl)} · TP1 ${fmt(tps(t)[0])} · score ${t.score}`,t);return t};
+$('al').onclick=()=>{on^=1;$('al').classList.toggle('on',!!on);$('al').textContent=on?'🔔 Alert ON (band karne ke liye dabayein)':'🔕 Best entry alert ON karein';seen={};
+ if(on){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();try{Notification.requestPermission()}catch(e){}aWake();beep()}
+ $('als').textContent=on?'Har 5m aur 15m candle par poori market scan hogi. Page khula aur screen on rakhein.':''};
+setInterval(async()=>{if(!on||!S.ready||S.busy||!S.syms.length)return;for(const tf of['5m','15m']){if(S.off&&S.off[tf])continue;const b=Math.floor((Date.now()-5000)/(TFM[tf]*6e4));if(seen[tf]!==b){seen[tf]=b;await scan(tf,1);return}}},5000);
+</script>
+<style>.row:has(>.sc),.row:has(>#mab),.row:has(select[id^=sm]),#au,h3:has(+#au),h3:has(+.row select[id^=sm]){display:none}</style>
+<script>
+/* fake breakout filter: volume, close strength, rejection wick */
+const det0=detect;
+detect=(all,tf,fs)=>{const d=det0(all,tf,fs);if(!d)return d;const c=all.slice(-21,-1),k=c[c.length-1],av=c.reduce((a,x)=>a+x.v,0)/c.length,r=k.h-k.l||1,L=d.side==='LONG';
+ const pos=(L?k.c-k.l:k.h-k.c)/r,wick=(L?k.h-Math.max(k.o,k.c):Math.min(k.o,k.c)-k.l)/r;
+ return k.v>=1.1*av&&pos>=.6&&wick<=.35?d:null};
+/* autopilot */
+S.auto='';S.ast='off';S.off={};localStorage.removeItem('autoTf');
+const plan={};let why='5m aur 15m: volume breakout scan';
+async function tune(){if(S.busy||!S.syms.length)return setTimeout(tune,3000);S.busy=1;
+ try{const list=S.syms.filter(x=>S.vol[x]>=2e6).sort((a,b)=>S.vol[b]-S.vol[a]).slice(0,15),out=[];
+  for(const tf of['5m','15m']){const{Rs}=await btCore(tf,list,1000);
+   const best=Object.keys(Rs).map(k=>({k,n:Rs[k].length,u:Rs[k].reduce((a,t)=>a+pnl(t),0)})).filter(x=>x.n>=10&&x.u>0).sort((a,b)=>b.u/b.n-a.u/a.n)[0];
+   S.off[tf]=!best;if(best){SM[tf]=best.k;plan[tf]=best;out.push(`${tf}: ${STN[best.k]} (${best.n} pichle trades)`)}else out.push(`${tf}: koi strategy munafe mein nahi, alert band`)}
+  why=out.join(' · ');S.ready=1}catch(e){why='Jaiza fail hua, dobara koshish hogi.';setTimeout(tune,60000)}
+ S.busy=0}
+S.ready=1;
+on=1;
+const unlock=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();try{Notification.requestPermission()}catch(e){}aWake()};
+$('al').onclick=unlock;document.addEventListener('pointerdown',unlock,{once:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac)aWake()});
+const ring0=ring;let cur=null;
+ring=(text,t)=>{ring0(text,t);if(t&&t.st!=='TP'&&t.st!=='SL'){cur=t;S.sym=t.sym;S.tf=t.tf;load(t)}};
+const told={};
+setInterval(()=>{S.trk.forEach(t=>{if((t.st==='TP'||t.st==='SL')&&t.tc&&Date.now()-t.tc<20000&&!told[t.id]){told[t.id]=1;ring(`${t.sym}: ${stx(t)}`,t)}});
+ $('al').textContent=ac&&ac.state==='running'?'🔔 Autopilot ON, awaaz chalu':'👆 Awaaz ke liye screen par ek dafa tap karein';
+ const live=cur&&['OPEN','PENDING'].includes(cur.st);
+ const h=`<div class="m" style="margin-bottom:6px">${why}</div>`+(live?`<b>Trade plan</b>${card(cur)}`:'<div class="m">Best entry ka intezar hai. Setup milte hi yahan plan aayega.</div>');
+ if($('ap').dataset.h!==h){$('ap').dataset.h=h;$('ap').innerHTML=h}},1000);
+$('als').textContent='Page khula aur screen on rakhein.';
+</script>
+<style>
+.row,#tfs,#ma,#pl,#mk,#best,#clr,#co,#als,#msg,#ind,h3{display:none!important}
+#al{pointer-events:none;border-width:1px;font-size:14px;padding:9px}.row:has(>#al){display:flex!important}
+.rh{display:block!important}
+</style>
+<script>
+{const h=(el,t)=>el.insertAdjacentHTML('beforebegin',`<h3 class="rh">${t}</h3>`);h($('trk'),'Pichle signals');h($('st'),'Total nateeja')}
+let last='pehla scan hone wala hai';
+const scan0=scan;scan=async(tf,a)=>{await scan0(tf,a);last=`Aakhri scan ${new Date().toLocaleTimeString()} (${tf}, ${S.syms.filter(x=>S.vol[x]>=2e6).length} coin)`};
+cur=[...S.trk].reverse().find(t=>['OPEN','PENDING'].includes(t.st))||null;
+if(cur)setTimeout(()=>{S.sym=cur.sym;S.tf=cur.tf;load(cur)},3000);
+const st=document.createElement('div');st.className='m';st.style.padding='0 12px 8px';$('ap').after(st);
+setInterval(()=>{let w='';if(cur&&cur.st==='OPEN'){const p=S.pm[cur.sym]||(S.sym===cur.sym?S.px:0),r=p?(cur.side==='LONG'?1:-1)*(p-cur.ent)/Math.abs(cur.ent-cur.sl):0;
+ w=r>.5?'⚠ Price entry se door ja chuki hai. Ab nayi entry na lein. ':p?'✅ Price abhi entry ke qareeb hai. ':''}
+ st.textContent=w+last+'.'},1000);
+</script>
+<script>
+{const h=$('st');h.insertAdjacentHTML('afterend','<h3 class="rh">Backtest report</h3><div id="br" class="m" style="padding:0 12px 12px">Test chal raha hai...</div>')}
+const bt0=btCore;btCore=async(tf,list,lim,prog)=>{const r=await bt0(tf,list,lim,prog);
+ const rows=Object.keys(r.Rs).map(k=>{const a=r.Rs[k],n=a.length,w=a.filter(t=>pnl(t)>0),g=w.reduce((x,t)=>x+pnl(t),0),l=g-a.reduce((x,t)=>x+pnl(t),0);
+  return `${STN[k]}: ${n} trades, win ${n?Math.round(w.length/n*100):0}%, PF ${l?(g/l).toFixed(2):'-'}, net ${$p(g-l)}, drawdown $${maxDD(a).toFixed(2)}`});
+ let e=$('br'+tf);if(!e){if(!$('br').dataset.on){$('br').textContent='';$('br').dataset.on=1}e=document.createElement('div');e.id='br'+tf;$('br').append(e)}
+ e.innerHTML=`<p><b>${tf}</b><br>${rows.join('<br>')}</p>`;return r};
+/* doosri jaanch: RSI aur funding */
+const htf0=htf;htf=async d=>{await htf0(d);if(d.block)return;const L=d.side==='LONG';
+ try{const c=await kl(d.sym,d.tf,100),v=rsi(c.map(k=>k.c)),f=+(await get('premiumIndex?symbol='+d.sym)).lastFundingRate;
+  if(L?(v>72||f>.001):(v<28||f<-.001))d.block=true}catch(e){d.block=true}};
+</script>
+<script>
+async function check(){S.wait=null;const out=$('cres'),v=$('cq').value.trim(),sym=v&&S.syms.length?resolve(v):null;
+ if(!sym){out.innerHTML='<p>Coin nahi mila. Naam dobara likhein.</p>';return}
+ out.innerHTML=`<p class="m">${sym} check ho raha hai...</p>`;
+ try{let best=null;const info=[];
+  let seen=0;
+  for(const tf of['1h','15m','5m','1m']){const c=await kl(sym,tf,260),px=c[c.length-1].c,cl=c.slice(0,-1),t=trend(cl),A=atr(cl),w=cl.slice(-60);
+   const above=w.map(k=>k.h).filter(h=>h>px+.3*A),below=w.map(k=>k.l).filter(l=>l<px-.3*A);
+   info.push(`${tf}: trend ${t>0?'uper':t<0?'neeche':'sideways'} · support ${below.length?fmt(Math.max(...below)):'-'} · resistance ${above.length?fmt(Math.min(...above)):'-'}`);
+   const d=detect(c,tf,STS);if(!d)continue;seen++;d.sym=sym;await htf(d);
+   if(!d.block&&d.score>=75&&(!best||d.score>best.score))best=d}
+  if(best){S.sym=sym;S.tf=best.tf;out.innerHTML=`<p><b class="g">✅ Haan, setup hai: ${best.side==='LONG'?'BUY (LONG)':'SELL (SHORT)'}, ${best.tf}</b></p>${card(best)}`;load(best)}
+  else{S.sym=sym;S.tf='15m';let plan='';const c=(await kl(sym,'15m',99)).slice(0,-1),t=trend(c);
+   if(t){const e=ema(c.map(k=>k.c),21).at(-1),sl=e-t*1.5*atr(c);S.wait={sym,ent:e,sl,d:t};
+    plan=`<p><b class="w">Entry yahan ban sakti hai (abhi nahi):</b><br>${t>0?'BUY':'SELL'} level ${fmt(e)} · SL ${fmt(sl)} · TP1 ${fmt(e+1.5*(e-sl))} · TP2 ${fmt(e+2*(e-sl))} · TP3 ${fmt(e+3*(e-sl))}<br><span class="m">Sirf tab jab price level par aaye aur candle ${t>0?'uper':'neeche'} band ho.</span></p>`}
+   {const A=atr(c),w=c.slice(-20),row=(d,e)=>{const R=1.5*A;return `<p><b class="${d>0?'g':'r'}">${d>0?'LONG':'SHORT'} tabhi:</b> 15m candle ${fmt(e)} se ${d>0?'uper':'neeche'} band ho<br>SL ${fmt(e-d*R)} · TP1 ${fmt(e+d*1.5*R)} · TP2 ${fmt(e+d*2*R)}</p>`};
+    plan+='<p class="m">Dono taraf ke raaste (abhi entry nahi):</p>'+row(1,Math.max(...w.map(k=>k.h)))+row(-1,Math.min(...w.map(k=>k.l)))}
+   out.innerHTML=plan+`<p><b class="r">⛔ Abhi nahi. Saaf setup nahi.</b></p><p class="m">${seen?`${seen} time frame par setup bana, lekin score ya trend ki jaanch mein fail hua.`:'4 strategies mein se kisi ka pattern abhi nahi bana.'}<br>${info.join('<br>')}<br>Support ya resistance par candle band hone ke baad dobara check karein.</p>`;load(null,1)}
+ }catch(e){out.innerHTML='<p>Data nahi aaya. Thori der baad dobara check karein.</p>'}}
+$('cgo').onclick=check;$('cq').onkeydown=e=>e.key==='Enter'&&check();
+</script>
+<script>
+scan=async()=>{}; /* purana scan band, deep scan uski jagah */
+const TFS=['5m','15m','1h','4h'],STS=[side,sideR,sidePB,sideTR];
+function manip(c,f){const A=atr(c,50),w=c.slice(-100,-1);
+ const wk=w.filter(k=>k.h-k.l>1.5*A&&Math.abs(k.c-k.o)<.33*(k.h-k.l)).length,sp=w.filter(k=>k.h-k.l>4*A).length,pts=wk+2*sp+(Math.abs(f)>.001?4:0);
+ return{pts,txt:`${wk} bari wick, ${sp} achanak spike, funding ${(f*100).toFixed(3)}%`,lvl:pts>=10?'Zyada':pts>=5?'Darmiyana':'Kam'}}
+let nextAt=0;
+async function deep(){if(Date.now()<nextAt||S.busy||!S.syms.length)return;S.busy=1;const out=$('deep');
+ try{const list=S.syms.filter(x=>S.vol[x]>0).sort((a,b)=>S.vol[b]-S.vol[a]),fund={},q=[...list],found=[],watch=[];let n=0,slot=Date.now();
+  (await get('premiumIndex')).forEach(x=>fund[x.symbol]=+x.lastFundingRate);
+  const movers=[];
+  const wk=async()=>{while(q.length){const sym=q.shift();slot=Math.max(slot+70,Date.now());await new Promise(r=>setTimeout(r,slot-Date.now()));
+    try{const a=await kl(sym,'5m',99);fast(sym,a,detect(a,'5m',STS));if(FM[sym])movers.push([sym,a])}
+    catch(e){if(e.message==='418')throw e;if(e.message==='429'){q.push(sym);slot=Date.now()+60000;continue}}
+    last=`Scan chal raha hai: ${++n}/${list.length} coin, ${movers.length} tez`}};
+  await Promise.all(Array.from({length:8},wk));
+  movers.sort((a,b)=>Math.abs(FM[b[0]].pct)*FM[b[0]].vol-Math.abs(FM[a[0]].pct)*FM[a[0]].vol);
+  for(const[sym,a]of movers.slice(0,40)){last=`Scan chal raha hai: ${sym} ka poora jaiza`;
+    try{const d={'5m':a};for(const tf of TFS.slice(1))d[tf]=await kl(sym,tf,99);
+     const tr={};TFS.forEach(t=>tr[t]=trend(d[t].slice(0,-1)));const m=manip(d['15m'],fund[sym]||0);if(m.lvl==='Zyada')continue;
+     for(const tf of TFS){const x=detect(d[tf],tf,STS);if(!x)continue;const dir=x.side==='LONG'?1:-1;
+      if(tr['1h']!==dir||tr['15m']===-dir||dir*FM[sym].pct<0)continue;
+      const agree=TFS.filter(t=>tr[t]===dir).length;Object.assign(x,{sym,m,agree,rank:x.score+agree*4-m.pts+Math.min(FM[sym].vol,4)*3});found.push(x);hot(found)}
+     if(tr['1h']&&tr['1h']===tr['15m']){const c=d['15m'].slice(0,-1),px=d['15m'].at(-1).c,e=ema(c.map(k=>k.c),21).at(-1),gap=Math.abs(px-e)/atr(c);watch.push({sym,dir:tr['1h'],e,gap,m})}
+    }catch(e){if(e.message==='418')throw e}}
+  found.sort((a,b)=>b.rank-a.rank);hot(found);let best=null;
+  for(const x of found.slice(0,10)){if(x.score<75)continue;const now=+(await get('ticker/price?symbol='+x.sym)).price;if(Math.abs(now-x.ent)>.5*Math.abs(x.ent-x.sl))continue;await htf(x);if(x.block)continue;
+   const{Rs}=await bt0(x.tf,[x.sym],1000),a=Rs[{'Sweep+FVG':'sw','Break+Retest':'br','EMA Pullback':'pb','Trend Ride':'tr'}[x.kind]],net=a.reduce((s,t)=>s+pnl(t),0);
+   if(a.length>=5&&net<=0)continue;x.hist=a.length<5?`sirf ${a.length} purane trade, sabit nahi`:`${a.length} purane trade, net ${$p(net)}`;best=x;break}
+  const time=new Date().toLocaleTimeString();
+  if(best){add(best);out.innerHTML=`<b class="g">Best trade: ${best.sym} ${best.side==='LONG'?'BUY':'SELL'} (${best.tf})</b><br>${best.kind} · ${best.agree}/4 time frame saath · manipulation risk ${best.m.lvl} (${best.m.txt})<br>Is coin par: ${best.hist}<br>${time}`}
+  else{watch.sort((a,b)=>a.gap-b.gap);out.innerHTML=`<b class="w">${list.length} coin dekhe, pakki entry abhi nahi. In par nazar hai (yeh signal nahi):</b><br>${watch.slice(0,3).map(w=>`${w.sym}: ${w.dir>0?'BUY':'SELL'} tab socha jayega jab price ${fmt(w.e)} ke paas aa kar ${w.dir>0?'uper':'neeche'} mud jaye · risk ${w.m.lvl}`).join('<br>')||'Koi saaf trend nahi.'}<br>${time}`}
+  last=`Aakhri scan ${time} (5m se 4h, ${list.length} coin)`
+ }catch(e){out.textContent='Scan ruk gaya, thori der mein khud dobara hoga.'}
+ localStorage.deepLast=out.innerHTML;nextAt=Date.now()+(document.getElementById('deep').textContent.startsWith('Scan ruk')?18e4:6e4);S.busy=0}
+
+</script>
+<script>
+function hot(f){const seen={},top=[...f].filter(x=>x.score>=75).sort((a,b)=>b.rank-a.rank).filter(x=>!seen[x.sym]&&(seen[x.sym]=1)).slice(0,5);
+ $('hot').innerHTML=top.length?'Best coins (dabayein, jaanch aur chart khulega):'+top.map(x=>`<button class="cbn" data-h="${x.sym}" style="width:100%;margin-top:6px;text-align:left"><b class="${x.side==='LONG'?'g':'r'}">${x.side==='LONG'?'BUY':'SELL'}</b> ${x.sym} · ${x.tf} · ${x.kind} · score ${x.score}</button>`).join(''):'Abhi koi mazboot coin nahi mila.'}
+$('hot').onclick=async e=>{const b=e.target.closest('[data-h]');if(!b)return;$('cq').value=b.dataset.h;await check();$('cv').scrollIntoView()};
+</script>
+<style>#tfs{display:flex!important;margin:8px 12px 0}#tfs button{flex:1}
+#bar{position:sticky;top:0;z-index:8;background:#0e1c30;border-bottom:1px solid var(--b);padding:8px 12px;font-size:13px}</style>
+<script>
+{const bar=document.createElement('div');bar.id='bar';const opn=document.createElement('div');opn.id='opn';opn.style.padding='0 12px 8px';
+ const box=$('cq').parentElement.parentElement,h=document.querySelector('header');h.after(bar);bar.after(box,$('deep'),opn,$('ap'));$('cv').before($('tfs'));
+ if(localStorage.deepLast)$('deep').innerHTML=localStorage.deepLast}
+setInterval(()=>{$('bar').textContent=S.busy?'🔄 '+(last.startsWith('Scan chal')?last:'Market ka jaiza chal raha hai...'):nextAt?`✅ ${last} · agla scan ${Math.max(0,Math.ceil((nextAt-Date.now())/1000))}s mein`:'Scan shuru ho raha hai...'},500);
+/* har time frame par levels barqarar */
+$('tfs').onclick=e=>{const t=e.target.dataset.t;if(t){S.tf=t;load(S.sig&&S.sig.sym===S.sym?S.sig:null,1)}};
+/* chal rahe sab trades */
+setInterval(()=>{const a=S.trk.filter(t=>['OPEN','PENDING'].includes(t.st)).slice(-8).reverse();
+ const h=a.length?'<div class="m">Chal rahe signals (dabayein, chart par TP/SL aayega):</div>'+a.map(t=>`<button class="cbn" data-o="${t.id}" style="margin:6px 6px 0 0"><b class="${t.side==='LONG'?'g':'r'}">${t.side}</b> ${t.sym} ${t.tf}</button>`).join(''):'';
+ if($('opn').dataset.h!==h){$('opn').dataset.h=h;$('opn').innerHTML=h}},1000);
+const show=()=>$('tfs').scrollIntoView();
+$('opn').onclick=e=>{const b=e.target.closest('[data-o]'),t=b&&S.trk.find(t=>String(t.id)===b.dataset.o);if(t){S.wait=null;S.sym=t.sym;S.tf=t.tf;load(t).then(show)}};
+/* coin ka poora jaiza */
+check=async()=>{const out=$('cres'),v=$('cq').value.trim(),sym=v&&S.syms.length?resolve(v):null;S.wait=null;
+ if(!sym){out.innerHTML='<p>Coin nahi mila.</p>';return}
+ out.innerHTML=`<p class="m">${sym} ka poora jaiza ho raha hai...</p>`;
+ try{const f=+(await get('premiumIndex?symbol='+sym)).lastFundingRate,rows=[],D={},found=[];let up=0,dn=0,m;
+  for(const tf of['4h','1h','15m','5m']){const all=await kl(sym,tf,260),c=all.slice(0,-1),px=all.at(-1).c,t=trend(c),A=atr(c),w=c.slice(-60),
+     av=c.slice(-21,-1).reduce((a,k)=>a+k.v,0)/20,hi=w.map(k=>k.h).filter(h=>h>px),lo=w.map(k=>k.l).filter(l=>l<px);
+   D[tf]={c,px,t,A};t>0&&up++;t<0&&dn++;if(tf==='15m')m=manip(all,f);
+   rows.push(`<b>${tf}</b>: ${t>0?'🟢 uper':t<0?'🔴 neeche':'⚪ sideways'} · RSI ${rsi(c.map(k=>k.c)).toFixed(0)} · ADX ${adxv(c).toFixed(0)} · volume ${(c.at(-1).v/(av||1)).toFixed(1)}x<br>support ${lo.length?fmt(Math.max(...lo)):'-'} · resistance ${hi.length?fmt(Math.min(...hi)):'-'}`);
+   const d=detect(all,tf,STS);if(d){d.sym=sym;found.push(d)}}
+  found.sort((a,b)=>b.score-a.score);let best=null,why=[];
+  if(m.lvl==='Zyada')why.push('manipulation risk zyada');else for(const d of found){if(d.score<75){why.push(`${d.tf} ${d.kind}: score kam`);continue}await htf(d);if(d.block){why.push(`${d.tf} ${d.kind}: trend, RSI ya funding khilaf`);continue}
+   const{Rs}=await bt0(d.tf,[sym],1000),a=Rs[{'Sweep+FVG':'sw','Break+Retest':'br','EMA Pullback':'pb','Trend Ride':'tr'}[d.kind]],net=a.reduce((x,t)=>x+pnl(t),0);
+   if(a.length>=5&&net<=0){why.push(`${d.tf} ${d.kind}: is coin par pehle nuqsan`);continue}d.hist=`${a.length} purane trade, net ${$p(net)}`;best=d;break}
+  const open=[...S.trk].reverse().find(t=>t.sym===sym&&['OPEN','PENDING'].includes(t.st));
+  let head;
+  if(open){head=`<p><b class="g">Is coin ka signal pehle se chal raha hai</b></p>${card(open)}`;S.sym=sym;S.tf=open.tf;load(open)}
+  else if(best){head=`<p><b class="g">✅ Entry: ${best.side==='LONG'?'BUY (LONG)':'SELL (SHORT)'} · ${best.tf}</b><br><span class="m">${best.hist}</span></p>${card(best)}`;S.sym=sym;S.tf=best.tf;load(best)}
+  else{const q=D['15m'],w=q.c.slice(-20),hi=Math.max(...w.map(k=>k.h)),lo=Math.min(...w.map(k=>k.l)),d=D['1h'].t||q.t||(hi-q.px<q.px-lo?1:-1),ent=d>0?hi:lo,sl=ent-d*1.5*q.A,R=ent-sl;
+   S.wait={sym,ent,sl,d};head=`<p><b class="r">⛔ Abhi entry nahi.</b><br><b class="w">Intezar: ${d>0?'BUY':'SELL'} tab jab 15m candle ${fmt(ent)} se ${d>0?'uper':'neeche'} band ho</b><br>SL ${fmt(sl)} · TP1 ${fmt(ent+1.5*R)} · TP2 ${fmt(ent+2*R)} · TP3 ${fmt(ent+3*R)}</p><p class="m">${why.join('<br>')||'Kisi strategy ka pattern nahi bana.'}</p>`;S.sym=sym;S.tf='15m';load(null,1)}
+  out.innerHTML=head+`<details open><summary>Poora jaiza: ${sym}</summary><p>Trend: ${up} time frame uper, ${dn} neeche<br>Manipulation risk: ${m.lvl} (${m.txt})</p><p>${rows.join('</p><p>')}</p></details>`;
+ }catch(e){out.innerHTML='<p>Data nahi aaya. Thori der baad dobara karein.</p>'}};
+$('cgo').onclick=async()=>{await check()};$('cq').onkeydown=e=>e.key==='Enter'&&check();
+</script>
+<script>
+/* tez up/down, zyada volume wale coins */
+const FM={};
+function fast(sym,all,d){const c=all.slice(0,-1),w=c.slice(-13),mv=w[12].c-w[0].c,pct=mv/w[0].c*100,path=w.slice(1).reduce((a,k,i)=>a+Math.abs(k.c-w[i].c),0),
+ vol=c.slice(-3).reduce((a,k)=>a+k.v,0)/3/(c.slice(-23,-3).reduce((a,k)=>a+k.v,0)/20||1);
+ const rg=a=>a.reduce((t,k)=>t+k.h-k.l,0)/a.length,big=rg(c.slice(-3))/(rg(c.slice(-23,-3))||1);
+ if(big>=1.2&&S.vol[sym]>=2e7&&Math.abs(pct)>=1.2&&Math.abs(mv)/(path||1)>=.4&&vol>=1.3)FM[sym]={sym,pct,vol,big,d,at:Date.now()};else delete FM[sym];fastList()}
+function fastList(){const a=Object.values(FM).filter(x=>Date.now()-x.at<6e5).sort((a,b)=>Math.abs(b.pct)*b.vol-Math.abs(a.pct)*a.vol).slice(0,15);
+ $('fm').innerHTML='<div class="m">Tez chalne wale coins (dabayein: trade plan aur live chart)</div>'+a.map(x=>`<button class="cbn" data-f="${x.sym}" style="width:100%;margin-top:6px;text-align:left"><b class="${x.pct>0?'g':'r'}">${x.pct>0?'▲ UP':'▼ DOWN'} ${x.sym}</b> · 1h ${x.pct.toFixed(1)}% · volume ${x.vol.toFixed(1)}x · candle ${x.big.toFixed(1)}x<br>${x.d?`${x.d.kind}: ${x.d.side} setup`:'strategy setup abhi nahi'}</button>`).join('')}
+{const e=document.createElement('div');e.id='fm';e.style.padding='0 12px 10px';$('deep').before(e);
+ e.onclick=async v=>{const b=v.target.closest('[data-f]');if(!b)return;$('cq').value=b.dataset.f;await check();$('cres').scrollIntoView()}}
+</script>
+<script>{const a0=add;add=d=>d.tf==='1m'?d:a0(d)}</script>
+<script>
+/* meri trades: li / nahi li / hatao */
+window.inPage=()=>true; /* page script isay baad mein badalta hai */
+{const box=document.createElement('div');box.id='my';box.style.padding='0 12px 30px';document.body.append(box);
+const draw_=()=>{const a=[...S.trk].reverse().filter(inPage),took=a.filter(t=>t.took===1),done=took.filter(t=>['TP','SL'].includes(t.st)),net=done.reduce((x,t)=>x+pnl(t),0);
+ const h=`<h3 class="rh">Meri trades</h3><div>Li: <b>${took.length}</b> · Nahi li: <b>${a.filter(t=>t.took===0).length}</b> · Baqi: <b>${a.filter(t=>t.took===undefined).length}</b><br>Li hui band trades: ${done.filter(t=>t.st==='TP').length} TP, ${done.filter(t=>t.st==='SL').length} SL, net ${$p(net)}</div>`
+ +a.map(t=>`<div style="border-bottom:1px solid var(--b);padding:8px 0"><b class="${t.side==='LONG'?'g':'r'}">${t.side}</b> ${t.sym} ${t.tf} · ${stx(t)}<br>${[['1','✅ Li'],['0','Nahi li'],['x','🗑 Hatao']].map(([v,l])=>`<button class="cbn" data-id="${t.id}" data-v="${v}" style="margin:6px 6px 0 0;${String(t.took)===v?'border-color:var(--y);color:var(--y)':''}">${l}</button>`).join('')}</div>`).join('')
+ +'<button class="cbn" data-v="all" style="width:100%;margin-top:12px">🗑 Sab saaf karein</button>';
+ if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}};
+box.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;
+ if(v==='all'){if(!confirm('Sirf is page ke trades mita dein?'))return;S.trk=S.trk.filter(t=>!inPage(t));cur=null}
+ else{const i=S.trk.findIndex(t=>String(t.id)===b.dataset.id);if(i<0)return;
+  if(v==='x'){if(!confirm('Yeh trade hata dein?'))return;const[t]=S.trk.splice(i,1);if(cur===t)cur=null;if(S.sig===t)S.sig=null}else S.trk[i].took=+v}
+ save();render();draw_();draw()};
+setInterval(draw_,2000);draw_()}
+</script>
+<script>
+/* VOLUME BOOM: 5m + 15m. Bara volume + bari candle + 20 candle ka breakout, entry current price ke qareeb */
+function boom(all,tf){
+ if(!['5m','15m'].includes(tf)||all.length<45)return null;
+ const c=all.slice(0,-1),n=c.length,live=all[all.length-1],px=live.c,A=atr(c.slice(0,-2));
+ for(const i of[n-1,n-2]){
+  const k=c[i],p=c.slice(i-20,i),av=p.reduce((a,x)=>a+x.v,0)/20,ab=p.reduce((a,x)=>a+Math.abs(x.c-x.o),0)/20;
+  const d=k.c>k.o?1:-1,lvl=d>0?Math.max(...p.map(x=>x.h)):Math.min(...p.map(x=>x.l));
+  const vr=k.v/(av||1),br=Math.abs(k.c-k.o)/(ab||1);
+  if(vr<2.5||br<1.8||Math.abs(k.c-k.o)<.6*(k.h-k.l)||d*(k.c-lvl)<=0)continue;
+  /* der ho chuki ya breakout wapas gir gaya to chhor do */
+  if(d*(px-k.c)>.4*A||d*(px-lvl)<=0)continue;
+  let sl=(k.o+k.c)/2-d*.1*A;sl=d>0?Math.min(sl,px*(1-MINSL)):Math.max(sl,px*(1+MINSL));
+  const rk=Math.abs(px-sl);if(rk>Math.max(2.5*A,px*.006))continue;
+  if([...c.slice(i+1),live].some(x=>d>0?x.l<=sl:x.h>=sl))continue;
+  return{kind:'Volume Boom',side:d>0?'LONG':'SHORT',ent:px,sl,tp:px+d*RR*rk,mode:'abhi',tf,t0:Date.now(),vr,br,lv:lvl,lo:Math.min(lvl,k.c),hi:Math.max(lvl,k.c),A,tsw:k.t,tfv:k.t,tpv:k.t,
+   score:Math.min(99,Math.round(60+Math.min(vr,6)*5+Math.min(br,4)*3))}}
+ return null}
+const oldDet=detect;
+/* chalti candle: volume aur body abhi se bari, 20 candle level toot raha hai */
+function early(all,tf){const n=all.length-1,k=all[n],p=all.slice(n-20,n),A=atr(all.slice(0,n));
+ const av=p.reduce((t,x)=>t+x.v,0)/20,ab=p.reduce((t,x)=>t+Math.abs(x.c-x.o),0)/20,d=k.c>k.o?1:-1,lvl=d>0?Math.max(...p.map(x=>x.h)):Math.min(...p.map(x=>x.l));
+ const vr=k.v/(av||1),br=Math.abs(k.c-k.o)/(ab||1);
+ if(vr<1.8||br<1.5||Math.abs(k.c-k.o)<.65*(k.h-k.l)||d*(k.c-lvl)<=0||d*(k.c-lvl)>.8*A)return null;
+ const px=k.c,sl=px-d*Math.max(1.2*A,px*MINSL);
+ return{kind:'Jaldi entry',side:d>0?'LONG':'SHORT',ent:px,sl,tp:px+d*RR*Math.abs(px-sl),mode:'abhi',tf,t0:Date.now(),vr,br,lv:lvl,lo:Math.min(lvl,px),hi:Math.max(lvl,px),A,tsw:k.t,tfv:k.t,tpv:k.t,score:Math.min(99,Math.round(65+vr*5))}}
+detect=(all,tf,fs)=>fs?oldDet(all,tf,fs):boom(all,tf);
+analyse=async()=>{S.sig=null};
+const KEYS={sw:side,br:sideR,pb:sidePB,tr:sideTR},NM={...STN,vb:'Volume Boom',ea:'Jaldi entry (candle abhi band nahi, risk zyada)'},BT={};
+/* har coin par paanchon ka backtest (700 candles), 30 minute yaad rehta hai */
+async function history(sym,tf){const id=sym+tf;if(BT[id]&&Date.now()-BT[id].at<18e5)return BT[id].R;
+ const{Rs,cs}=await bt0(tf,[sym],700),c=cs[sym];if(!c)throw new Error('data');Rs.vb=[];
+ for(let i=60;i<c.length-2;i++){const d=boom(c.slice(i-59,i+2).map((k,j)=>j===60?{...c[i+1],h:c[i+1].o,l:c[i+1].o,c:c[i+1].o}:k),tf);if(!d)continue;
+  const T={...d,st:'OPEN',age:0,hold:0};let j=i+1;for(;j<c.length;j++)if(step(T,c[j],0))break;if(j===c.length)break;Rs.vb.push(T);i=j}
+ BT[id]={at:Date.now(),R:Rs};return Rs}
+/* BTC ke saath kitna chalta hai: aakhri 48 candles ke returns ka correlation */
+function corr(a,b){const m=new Map(b.map((k,i)=>[k.t,i?k.c/b[i-1].c-1:0])),x=[],y=[];
+ for(let i=Math.max(1,a.length-49);i<a.length-1;i++)if(m.has(a[i].t)){x.push(a[i].c/a[i-1].c-1);y.push(m.get(a[i].t))}
+ const av=v=>v.reduce((p,q)=>p+q,0)/v.length,mx=av(x),my=av(y);let p=0,q=0,r=0;x.forEach((v,i)=>{p+=(v-mx)*(y[i]-my);q+=(v-mx)**2;r+=(y[i]-my)**2});return p/Math.sqrt(q*r)||0}
+const btcDir=b=>{const cl=b.slice(0,-1).map(k=>k.c),a=ema(cl,9).at(-1),e=ema(cl,21).at(-1),p=cl.at(-1);return p>e&&a>e?1:p<e&&a<e?-1:0};
+/* short support ke oper nahi, long resistance ke neeche nahi, ulti lambi wick par nahi */
+function blocked(a,d){const c=a.slice(0,-1),L=d.side==='LONG',k=c.at(-1),rk=Math.abs(d.ent-d.sl);
+ if((L?k.h-Math.max(k.o,k.c):Math.min(k.o,k.c)-k.l)>.35*(k.h-k.l))return'ulti taraf lambi wick';
+ for(let i=Math.max(3,c.length-150);i<c.length-3;i++){const w=c.slice(i-3,i+4),v=L?c[i].h:c[i].l;
+  if(v===(L?Math.max(...w.map(x=>x.h)):Math.min(...w.map(x=>x.l)))){const gap=L?v-d.ent:d.ent-v;if(gap>0&&gap<rk)return L?'resistance bilkul oper hai':'support bilkul neeche hai'}}
+ return''}
+async function judge(sym,tf,a,btc){
+ const live=[];const v=boom(a,tf);if(v)live.push(['vb',v]);const ea=early(a,tf);if(ea)live.push(['ea',ea]);
+ for(const k in KEYS){const d=oldDet(a,tf,[KEYS[k]]);if(d)live.push([k,d])}
+ if(!live.length)return{why:'kisi strategy ki entry abhi nahi'};
+ const co=corr(a,btc),alag=co<.4,R=await history(sym,tf);let best=null,why='';
+ for(const[k,d]of live){const bw=blocked(a,d);if(bw){why=bw;continue}
+  const h=R[k]||[],n=h.length,net=h.reduce((x,t)=>x+pnl(t),0);
+  if(n>=5&&net<=0){why='is coin par backtest nuqsan mein';continue}
+  const rank=(n>=5?50:0)+(n?net/n:0)*10;
+  if(!best||rank>best.rank)best={...d,sym,kind:NM[k],alag,rank,bias:`BTC ko follow: ${alag?'NAHI':'HAAN'} · ${NM[k]}: ${n} purane trade, net ${$p(net)}${n<5?' (sabit nahi)':''}`}}
+ return best?{d:best}:{why}}
+htf=async d=>{d.block=false};
+tabs=()=>{$('tfs').innerHTML=['5m','15m'].map(t=>`<button class="${t===S.tf?'a':''}" data-t="${t}">${t}</button>`).join('')};
+if(!['5m','15m'].includes(S.tf))S.tf='5m';tabs();
+const btn=(sym,html,al)=>`<button class="cbn" data-a="${al?1:0}" data-f="${sym}" style="width:100%;margin-top:6px;text-align:left">${html}</button>`;
+const label=x=>`<b class="${x.side==='LONG'?'g':'r'}">${x.side==='LONG'?'BUY':'SELL'}</b>`;
+async function boomScan(){
+ if(Date.now()<nextAt||S.busy||!S.syms.length)return;S.busy=1;
+ try{const list=S.syms.filter(x=>S.vol[x]>=2e6).sort((a,b)=>S.vol[b]-S.vol[a]),q=[...list],cand=[],coil=[],B={};let n=0,slot=Date.now();
+  for(const tf of['5m','15m'])B[tf]=await kl('BTCUSDT',tf,260);
+  const wk=async()=>{while(q.length){const sym=q.shift();
+   try{for(const tf of['5m','15m']){slot=Math.max(slot+60,Date.now());await new Promise(r=>setTimeout(r,slot-Date.now()));
+     const a=await kl(sym,tf,99),c=a.slice(0,-1),px=a.at(-1).c,A=atr(c),p=c.slice(-23,-3),av=p.reduce((t,k)=>t+k.v,0)/20||1;
+     const vr=Math.max(c.slice(-3).reduce((t,k)=>t+k.v,0)/3/av,Math.max(c.at(-1).v,c.at(-2).v)/av/1.4);
+     const clean=c.slice(-8).reduce((t,k)=>t+Math.abs(k.c-k.o)/(k.h-k.l||1),0)/8;
+     const k=a.at(-1),rg=c.slice(-23,-3).reduce((t,x)=>t+x.h-x.l,0)/20||1,big=Math.max(k.h-k.l,c.at(-1).h-c.at(-1).l,c.at(-2).h-c.at(-2).l)/rg;
+     const lv=Math.max(vr,k.v/av),mv=(px-c.at(-3).o)/c.at(-3).o*100;
+     /* daba hua coin: chhoti candles, level ke paas, volume jaag raha hai */
+     const tight=atr(c,6)/(atr(c.slice(0,-6),30)||1),H=Math.max(...c.slice(-20).map(x=>x.h)),Lw=Math.min(...c.slice(-20).map(x=>x.l));
+     if(tight<.75&&vr>=1.2&&Math.min(H-px,px-Lw)<.6*A)coil.push({sym,tf,vr,tight,H,L:Lw,al:corr(a,B[tf])<.4,up:H-px<px-Lw});
+     if(lv<1.8||big<1.5||clean<.5)continue;   /* volume, bari candle, saaf wicks */
+     cand.push({sym,tf,vr:lv,big,mv,co:corr(a,B[tf]),hi:Math.max(...c.slice(-20).map(x=>x.h)),lo:Math.min(...c.slice(-20).map(x=>x.l)),power:lv*big*Math.abs(mv)})}
+   }catch(e){if(e.message==='418')throw e;if(e.message==='429'){q.push(sym);slot=Date.now()+60000;continue}}
+   last=`Scan chal raha hai: ${++n}/${list.length} coin, ${cand.length} mein volume`}};
+  await Promise.all(Array.from({length:8},wk));
+  cand.sort((a,b)=>(b.co<.4)-(a.co<.4)||b.power-a.power);
+  const found=[];for(const x of [0,1].flatMap(g=>cand.filter(x=>+(x.co<.4)===g).slice(0,12))){last=`Scan chal raha hai: ${x.sym} backtest`;
+   try{const r=await judge(x.sym,x.tf,await kl(x.sym,x.tf,260),await kl('BTCUSDT',x.tf,260));if(r.d){r.d.vr=x.vr;found.push(r.d)}}catch(e){if(e.message==='418')throw e}}
+  found.sort((a,b)=>b.rank-a.rank);
+  const good=[];for(const d of found)if(!good.some(g=>g.sym===d.sym))good.push(d);
+  [false,true].forEach(g=>good.filter(x=>x.alag===g).slice(0,5).reverse().forEach(add));
+  const time=new Date().toLocaleTimeString();
+  $('hot').innerHTML=good.length?'Abhi entry wale coins:'+good.map(x=>btn(x.sym,`${label(x)} ${x.sym} · ${x.tf} · volume ${x.vr.toFixed(1)}x<br>${x.bias}<br>Entry ${fmt(x.ent)} · SL ${fmt(x.sl)} · TP1 ${fmt(tps(x)[0])}`,x.alag)).join(''):'Abhi koi pakki entry nahi.';
+  $('fm').innerHTML=cand.length?'<div class="m">Sab tez coins (yeh list signal nahi, dabayein to jaanch hogi):</div>'+[0,1].flatMap(g=>cand.filter(x=>+(x.co<.4)===g).slice(0,20)).map(x=>btn(x.sym,`<b class="${x.mv>0?'g':'r'}">${x.mv>0?'▲ UP':'▼ DOWN'}</b> ${x.sym} · ${x.tf} · ${x.mv.toFixed(1)}% · volume ${x.vr.toFixed(1)}x · candle ${x.big.toFixed(1)}x<br>BTC ko follow: ${x.co<.4?'NAHI':'HAAN'}${x.co<.4?`<br><span class="g">LONG: ${x.tf} candle ${fmt(x.hi)} se uper band ho</span><br><span class="r">SHORT: ${x.tf} candle ${fmt(x.lo)} se neeche band ho</span>`:''}`,x.co<.4)).join(''):'';
+  $('coil').innerHTML=coil.length?'<div class="m">Tez move se pehle dabe hue coins (entry nahi, level tootne ka intezar):</div>'+[false,true].flatMap(g=>coil.filter(x=>x.al===g).sort((a,b)=>b.vr/b.tight-a.vr/a.tight).slice(0,8)).map(x=>btn(x.sym,`${x.sym} · ${x.tf} · volume ${x.vr.toFixed(1)}x · ${x.up?'oper':'neeche'} ke level ke paas<br><span class="g">UP: ${fmt(x.H)} se oper close</span><br><span class="r">DOWN: ${fmt(x.L)} se neeche close</span>`,x.al)).join(''):'';
+  $('deep').textContent='';last=`Aakhri scan ${time} (5m aur 15m, ${list.length} coin)`;nextAt=Date.now()+20000;
+ }catch(e){$('deep').textContent='Scan ruk gaya, 3 minute mein dobara hoga.';nextAt=Date.now()+18e4}
+ S.busy=0}
+$('hot').onclick=async e=>{const b=e.target.closest('[data-f]');if(!b)return;$('cq').value=b.dataset.f;await check();$('cres').scrollIntoView()};
+check=async()=>{const out=$('cres'),v=$('cq').value.trim(),sym=v&&S.syms.length?resolve(v):null;S.wait=null;
+ if(!sym){out.innerHTML='<p>Coin nahi mila.</p>';return}
+ out.innerHTML=`<p class="m">${sym} check ho raha hai...</p>`;
+ try{let best=null;const why=[];for(const tf of['5m','15m']){const r=await judge(sym,tf,await kl(sym,tf,260),await kl('BTCUSDT',tf,260));
+   if(r.d){if(!best||r.d.rank>best.rank)best=r.d}else why.push(`${tf}: ${r.why}`)}
+  S.sym=sym;
+  if(best){S.tf=best.tf;out.innerHTML=`<p><b class="g">✅ Entry abhi: ${best.side} · ${best.tf}</b><br><span class="m">${best.bias}</span></p>${card(best)}`;load(add(best))}
+  else{S.tf='5m';out.innerHTML=`<p><b class="r">⛔ Abhi entry nahi.</b><br>${why.join('<br>')}</p>`;load(null,1)}
+ }catch(e){out.innerHTML='<p>Data nahi aaya. Dobara karein.</p>'}};
+$('cgo').onclick=check;$('cq').onkeydown=e=>e.key==='Enter'&&check();
+$('deep').textContent='Volume scan shuru ho raha hai...';$('br').textContent='Naye setup ka nateeja upar "Total nateeja" mein live banega.';
+{const e=document.createElement('div');e.id='coil';e.style.padding='0 12px 10px';$('fm').before(e);
+ e.onclick=async v=>{const b=v.target.closest('[data-f]');if(!b)return;$('cq').value=b.dataset.f;await check();$('cres').scrollIntoView()}}
+setInterval(boomScan,3000);
+</script>
+<script>
+/* WhatsApp: text khud (CallMeBot), chart image ek tap se */
+{const box=document.createElement('div');box.style.padding='0 12px 10px';$('hot').parentElement.before(box);
+ box.innerHTML=`<details><summary>WhatsApp alert setup</summary><p class="m">1. +34 623 78 64 49 contacts mein save karein.<br>2. Usay WhatsApp par likhein: I allow callmebot to send me messages<br>3. Jo API key aaye woh neeche likhein.<br>CallMeBot bahar ki free service hai: aap ka number aur signal us ke paas jata hai.</p><input id="wp" placeholder="+92..." inputmode="tel" style="width:100%;margin-bottom:6px"><input id="wk" placeholder="API key" style="width:100%;margin-bottom:6px"><button class="cbn" id="wt" style="width:100%">Save aur test message</button></details><div id="wl"></div>`;
+ $('wp').value=localStorage.wa_p||'';$('wk').value=localStorage.wa_k||'';
+ const send=text=>{const p=localStorage.wa_p,k=localStorage.wa_k;if(p&&k)fetch(`https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(p)}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(k)}`,{mode:'no-cors'}).catch(()=>{})};
+ $('wt').onclick=()=>{localStorage.wa_p=$('wp').value.replace(/[\s-]/g,'');localStorage.wa_k=$('wk').value.trim();send('ppkr test message');$('wt').textContent='Bhej diya, WhatsApp check karein'};
+ const msg=t=>`${t.alag===undefined?'':t.alag?'[NON-BTC] ':'[BTC FOLLOW] '}${t.side==='LONG'?'BUY (LONG)':'SELL (SHORT)'} ${t.sym} ${t.tf}\n${t.kind}\nEntry ${fmt(t.ent)}\nSL ${fmt(t.sl)}\nTP1 ${fmt(tps(t)[0])}\nTP2 ${fmt(tps(t)[1])}\nTP3 ${fmt(t.tp)}\n${t.bias||''}`;
+ async function picture(t){const c=(await kl(t.sym,t.tf,70)),cv=document.createElement('canvas');cv.width=900;cv.height=600;const x=cv.getContext('2d');
+  const L=[['Entry',t.ent,'#ffffff'],['SL',t.sl,'#f6465d'],['TP1',tps(t)[0],'#19c98b'],['TP2',tps(t)[1],'#19c98b'],['TP3',t.tp,'#19c98b']];
+  const hi=Math.max(...c.map(k=>k.h),...L.map(l=>l[1])),lo=Math.min(...c.map(k=>k.l),...L.map(l=>l[1])),Y=v=>60+(hi-v)/(hi-lo||1)*510;
+  x.fillStyle='#07111f';x.fillRect(0,0,900,600);
+  const zone=(a,b,col)=>{x.fillStyle=col;x.fillRect(520,Math.min(Y(a),Y(b)),380,Math.abs(Y(a)-Y(b)))};zone(t.ent,t.tp,'rgba(25,201,139,.18)');zone(t.ent,t.sl,'rgba(246,70,93,.22)');
+  const mv=Math.max(...c.map(k=>k.v))||1;c.forEach((k,i)=>{x.fillStyle=k.c>=k.o?'rgba(25,201,139,.35)':'rgba(246,70,93,.35)';x.fillRect(9+i*10,600-k.v/mv*90,7,k.v/mv*90)});x.fillStyle='#fff';x.font='bold 26px sans-serif';x.fillText(`${t.side} ${t.sym} ${t.tf}`,16,36);
+  c.forEach((k,i)=>{const X=12+i*10;x.fillStyle=x.strokeStyle=k.c>=k.o?'#19c98b':'#f6465d';x.beginPath();x.moveTo(X,Y(k.h));x.lineTo(X,Y(k.l));x.stroke();x.fillRect(X-3,Y(Math.max(k.o,k.c)),7,Math.max(1,Math.abs(Y(k.o)-Y(k.c))))});
+  x.font='18px sans-serif';L.forEach(([n,v,col])=>{x.fillStyle=x.strokeStyle=col;x.setLineDash([6,5]);x.beginPath();x.moveTo(0,Y(v));x.lineTo(900,Y(v));x.stroke();x.fillText(`${n} ${fmt(v)}`,720,Y(v)-5)});
+  const P=c.at(-1).c;x.fillStyle='#e0b13c';x.fillRect(720,Y(P)-11,180,22);x.fillStyle='#07111f';x.fillText(`Live ${fmt(P)}`,728,Y(P)+6);
+  x.fillStyle='#8a94a6';x.fillText(new Date().toLocaleString(),600,36);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));return new File([blob],`${t.sym}.png`,{type:'image/png'})}
+ const ready=[];
+ /* Green API: chart image khud WhatsApp par (khana khali ho to band) */
+ box.insertAdjacentHTML('beforeend',`<details><summary>Image khud bhejne ka setup (Green API)</summary><p class="m">green-api.com par free Developer instance banayein, QR se WhatsApp link karein, phir console se yeh cheezein yahan likhein. Alert ki awaaz ke liye bhejne wala aur paane wala number alag rakhein.</p>${[['ga_u','apiUrl (https://....)'],['ga_i','idInstance'],['ga_t','apiTokenInstance'],['ga_c','Paane wala number: 923001234567']].map(([k,p])=>`<input id="${k}" placeholder="${p}" autocapitalize="none" style="width:100%;margin-bottom:6px">`).join('')}<button class="cbn" id="gat" style="width:100%">Save aur test image</button></details>`);
+ ['ga_u','ga_i','ga_t','ga_c'].forEach(k=>$(k).value=localStorage[k]||'');
+ const green=()=>['ga_u','ga_i','ga_t','ga_c'].every(k=>localStorage[k]);
+ const sendImg=(f,caption)=>{const L=localStorage,d=new FormData();d.append('chatId',L.ga_c+'@c.us');d.append('caption',caption);d.append('file',f,f.name);
+  return fetch(`${L.ga_u}/waInstance${L.ga_i}/sendFileByUpload/${L.ga_t}`,{method:'POST',body:d,mode:'no-cors'}).catch(()=>{})};
+ $('gat').onclick=async()=>{['ga_u','ga_i','ga_t','ga_c'].forEach(k=>localStorage[k]=k==='ga_c'?$(k).value.replace(/\D/g,''):$(k).value.trim().replace(/\/$/,''));
+  if(!green())return $('gat').textContent='Chaaron khane bharein';
+  try{const px=+(await get('ticker/price?symbol=BTCUSDT')).price;await sendImg(await picture({sym:'BTCUSDT',tf:'5m',side:'LONG',ent:px,sl:px*.995,tp:px*1.015}),'ppkr test image (signal nahi)');$('gat').textContent='Bhej di, WhatsApp check karein'}catch(e){$('gat').textContent='Nahi gayi, dobara karein'}};
+ const a1=add;add=d=>{const n=S.trk.length,t=a1(d);if(S.trk.length>n){if(!green())send(msg(t));picture(t).then(f=>{if(green())sendImg(f,msg(t));ready.unshift({t,f});ready.length=Math.min(ready.length,5);
+   $('wl').innerHTML=ready.map((r,i)=>`<button class="cbn" data-w="${i}" style="width:100%;margin-top:6px">📤 ${r.t.side} ${r.t.sym} ${r.t.tf}: chart image WhatsApp par bhejein</button>`).join('')}).catch(()=>{})}return t};
+ $('wl').onclick=async e=>{const b=e.target.closest('[data-w]');if(!b)return;const{t}=ready[b.dataset.w];let f=ready[b.dataset.w].f;try{f=await picture(t)}catch(err){}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:msg(t)})}catch(err){}}
+  else{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click()}}}
+</script>
+<script>
+/* do alag page: BTC follow aur Non-BTC */
+{let PG=+localStorage.pg||0;const nav=document.createElement('div'),list=document.createElement('div');
+ nav.style.cssText='display:flex;gap:8px;padding:8px 12px';list.style.padding='0 12px 10px';$('hot').parentElement.before(nav,list);
+ const css=document.createElement('style');document.head.append(css);
+ const show=()=>{const name=PG?'Non-BTC trades':'BTC follow trades';
+  nav.innerHTML=['BTC follow trades','Non-BTC trades'].map((n,i)=>`<button class="cbn" data-p="${i}" style="padding:12px;font-weight:700;${i===PG?'background:var(--bl);color:#fff':''}">${n}</button>`).join('');
+  css.textContent=`#hot [data-a="${1-PG}"],#fm [data-a="${1-PG}"],#coil [data-a="${1-PG}"],#opn{display:none!important}`;
+  const a=[...S.trk].reverse().filter(t=>t.alag===!!PG&&window.nearE&&nearE(t));
+  const h=`<b>${name}: entry abhi mil sakti hai</b>`+(a.length?a.map(t=>`<button class="cbn" data-t="${t.id}" style="display:block;width:100%;margin-top:6px;text-align:left"><b class="${t.side==='LONG'?'g':'r'}">${t.side}</b> ${t.sym} ${t.tf}<br>Entry ${fmt(t.ent)} · SL ${fmt(t.sl)} · TP1 ${fmt(tps(t)[0])}</button>`).join(''):'<div class="m">Abhi koi trade entry ke qareeb nahi.</div>');
+  if(list.dataset.h!==h){list.dataset.h=h;list.innerHTML=h}
+  /* neeche "Meri trades" bhi isi page ki */
+  document.querySelectorAll('#my [data-id][data-v="x"]').forEach(b=>{const t=S.trk.find(t=>String(t.id)===b.dataset.id);b.parentElement.style.display=t&&t.alag!==undefined&&t.alag!==!!PG?'none':''})};
+ nav.onclick=e=>{const b=e.target.closest('[data-p]');if(b){PG=+b.dataset.p;localStorage.pg=PG;show();render()}};
+ list.onclick=e=>{const b=e.target.closest('[data-t]'),t=b&&S.trk.find(t=>String(t.id)===b.dataset.t);if(t){S.wait=null;S.sym=t.sym;S.tf=t.tf;load(t).then(()=>$('tfs').scrollIntoView())}};
+ /* har page ka apna signals, total aur hisaab */
+ window.inPage=t=>!!t.alag===!!PG;
+ const r0=render;render=()=>{const all=S.trk;S.trk=all.filter(inPage);try{r0();if(!S.trk.some(t=>['TP','SL','TIMEOUT'].includes(t.st)))$('st').innerHTML=`<div class="m">Is page ki abhi koi band trade nahi. Chal rahi: ${S.trk.filter(t=>['OPEN','PENDING'].includes(t.st)).length}</div>`}finally{S.trk=all}
+  const n=PG?'Non-BTC':'BTC follow';document.querySelectorAll('h3.rh').forEach(h=>{h.dataset.n=h.dataset.n||h.textContent.split(' (')[0];const x=`${h.dataset.n} (${n})`;if(h.textContent!==x&&h.dataset.n!=='Backtest report')h.textContent=x})};
+ /* purane trades ko bhi sahi page par daalo */
+ const fix=async()=>{if(!S.syms.length)return setTimeout(fix,3000);for(const t of S.trk.filter(t=>t.alag===undefined)){try{t.alag=corr(await kl(t.sym,t.tf,99),await kl('BTCUSDT',t.tf,99))<.4}catch(e){}}save();render()};
+ fix();show();setInterval(()=>{show();render()},2000)}
+</script>
+<script>
+/* saaf screen: baqi data code mein hai, bas dikhta nahi. Sirf entry ke qareeb trades */
+{const css=document.createElement('style');css.textContent='#hot,#fm,#coil{display:none!important}';document.head.append(css);
+ $('wl').parentElement.style.display='none';
+ /* qareeb = price entry se 0.3R ke andar, TP1 abhi hit nahi */
+ window.nearE=t=>{if(!t||!['OPEN','PENDING'].includes(t.st)||t.p1)return false;const p=S.pm[t.sym];return !!p&&Math.abs(p-t.ent)<=.3*Math.abs(t.ent-t.sl)};
+ const tp=document.createElement('div');tp.style.padding='0 12px 12px';$('st').after(tp);
+ setInterval(()=>{$('ap').style.display=nearE(cur)&&inPage(cur)?'':'none';
+  const a=S.trk.filter(inPage),n=v=>a.filter(t=>(t.mx||0)>=v||(v===1.5&&t.p1)).length,sl=a.filter(t=>t.st==='SL').length;
+  const h=`<div class="sg"><div>TP1 hit<b class="g">${n(1.5)}</b></div><div>TP2 hit<b class="g">${n(2)}</b></div><div>TP3 hit<b class="g">${n(3)}</b></div><div>SL (TP1 se pehle)<b class="r">${sl}</b></div></div>`;
+  if(tp.dataset.h!==h){tp.dataset.h=h;tp.innerHTML=h}},1000)}
+</script>
+</body></html>
